@@ -27,7 +27,7 @@ async function languageOf(env, c) {
 async function studentMayRead(env, user, c, s) {
   if (user.role !== STUDENT_ROLE || s.status !== 'held') return false;
   const row = await env.DB.prepare(
-    `SELECT a.present FROM cycle_students cs JOIN attendance a ON a.user_id = cs.user_id AND a.session_id = ?
+    `SELECT a.present FROM cycle_students cs JOIN cycle_attendance a ON a.user_id = cs.user_id AND a.session_id = ?
       WHERE cs.cycle_id = ? AND cs.user_id = ?`
   ).bind(s.id, c.id, user.id).first();
   return !!(row && row.present);
@@ -56,7 +56,7 @@ export async function getNotebook({ request, env, params }) {
     session: publicSession(s, content),
     unit: unit ? (staff ? unit : unitForStudent(unit)) : null,
     entries,
-    canWrite: staff && c.status !== 'archived'
+    canWrite: staff && c.status === 'running'
   });
 }
 
@@ -66,6 +66,7 @@ export async function putEntries({ request, env, params }) {
   if (!s) return notFound('המפגש');
   if (!isTeacherOf(g.user, c, s)) return bad('רק המורה של המפגש יכול/ה לכתוב במחברת.', 403);
   if (c.status === 'archived') return bad('הסייקל בארכיון — המחברת לקריאה בלבד.', 403);
+  if (c.status !== 'running') return bad('הסייקל עוד לא הופעל — אפשר לכתוב במחברת אחרי שההנהלה מפעילה אותו.', 403);
   if (!s.unit_id) return bad('עוד לא נבחרה יחידה למפגש הזה.', 422);
   const b = await readJson(request) || {};
   const list = Array.isArray(b.entries) ? b.entries : [];
@@ -105,7 +106,7 @@ export async function putEntries({ request, env, params }) {
 async function sheet(env, c, s) {
   const { results } = await env.DB.prepare(
     `SELECT u.id, u.name, a.present FROM cycle_students cs JOIN staff_users u ON u.id = cs.user_id
-       LEFT JOIN attendance a ON a.session_id = ? AND a.user_id = u.id
+       LEFT JOIN cycle_attendance a ON a.session_id = ? AND a.user_id = u.id
       WHERE cs.cycle_id = ? ORDER BY u.name`
   ).bind(s.id, c.id).all();
   return results.map(r => ({ userId: r.id, name: r.name, present: r.present == null ? null : !!r.present }));
@@ -132,7 +133,7 @@ export async function putAttendance({ request, env, params }) {
   for (const m of marks) if (!enrolled.has(str(m.userId, 64))) return bad('התלמיד/ה לא רשום/ה לסייקל הזה.', 422);
   const now = Date.now();
   for (const m of marks) {
-    await env.DB.prepare(`INSERT INTO attendance (session_id, user_id, present, marked_by, marked_at) VALUES (?,?,?,?,?)
+    await env.DB.prepare(`INSERT INTO cycle_attendance (session_id, user_id, present, marked_by, marked_at) VALUES (?,?,?,?,?)
       ON CONFLICT (session_id, user_id) DO UPDATE SET present=excluded.present, marked_by=excluded.marked_by, marked_at=excluded.marked_at`)
       .bind(s.id, str(m.userId, 64), m.present ? 1 : 0, g.user.id, now).run();
   }

@@ -174,14 +174,15 @@ async function templatesList(body) {
 }
 
 async function templatePage(body, id) {
-  const r = await api('/api/learn/templates/' + encodeURIComponent(id));
+  const [r, lg] = await Promise.all([api('/api/learn/templates/' + encodeURIComponent(id)), api('/api/learn/languages')]);
   if (!r.ok) return body.append(alertBox(r.body.error || 'המחברת לא נמצאה.'));
   const t = r.body.template, flags = r.body.flags;
+  const lang = (lg.body.languages || []).find(l => l.code === t.languageCode) || { code: t.languageCode, dir: 'ltr' };
   const st = status();
   const units = t.draft.units || [];
   const unitSel = select(units.map(u => [u.id, u.n + ' · ' + u.title]), units[0] && units[0].id);
   const preview = h('div');
-  const show = () => { const u = units.find(x => x.id === unitSel.value); if (u) renderNotebook(preview, { unit: u, entries: [], canWrite: false, language: { code: t.languageCode, dir: t.languageCode === 'ar' ? 'rtl' : 'ltr' } }); };
+  const show = () => { const u = units.find(x => x.id === unitSel.value); if (u) renderNotebook(preview, { unit: u, entries: [], canWrite: false, language: { code: lang.code, dir: lang.dir } }); };
   unitSel.addEventListener('change', show);
   const pub = h('button', { type: 'button', class: 'btn', text: 'פרסום', disabled: !t.dirty && t.everPublished });
   pub.addEventListener('click', async () => {

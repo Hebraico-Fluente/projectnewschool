@@ -132,6 +132,8 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('the teacher picks the unit for a session', r.body.ok && r.body.session.unitId === 'u02');
   ok('another teacher cannot', (await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: teach2.cookie, body: { unitId: 'u01' } })).status === 403);
   ok('a teacher cannot move the date', (await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: teach.cookie, body: { date: '2026-09-09' } })).status === 403);
+  r = await call(L + '/sessions/' + sA.id + '/entries', { method: 'PUT', cookie: teach.cookie, body: { entries: [{ blockId: 'u01-s02-b01', slotId: 's1', value: 'x', rev: 0 }] } });
+  ok('a cycle that has not started yet cannot be written in', r.status === 403, String(r.status));
   r = await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'running' } });
   ok('the cycle starts running', r.body.ok && r.body.cycle.status === 'running');
   r = await call(L + '/cycles/' + corp.body.cycle.id, { method: 'PATCH', cookie: ped.cookie, body: { status: 'archived' } });
@@ -225,6 +227,8 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('the teacher leaves feedback', r.body.ok === true, JSON.stringify(r.body));
   r = await call(L + '/flags?templateId=' + tplId, { cookie: ped.cookie });
   ok('a material issue becomes a flag on the master notebook', r.body.flags.length === flagsBefore + 1 && r.body.flags[0].origin === 'teacher' && r.body.flags[0].blockId === 'u01-s02-b01');
+  await fb(sA.id, { howItWent: 'שיעור טוב, הקבוצה פעילה', materialIssue: true, materialNote: 'השאלה מנוסחת בגוף שלישי', blockId: 'u01-s02-b01' });
+  ok('re-sending the same issue does not open a second flag', (await call(L + '/flags?templateId=' + tplId, { cookie: ped.cookie })).body.flags.length === flagsBefore + 1);
   r = await fb(sA.id, { howItWent: 'שיעור טוב מאוד', materialIssue: false });
   ok('sending again updates the same feedback', r.body.ok && (await call(L + '/feedback', { cookie: ped.cookie })).body.feedback.length === 1);
   r = await call(L + '/feedback', { cookie: ped.cookie });

@@ -28,12 +28,16 @@ export async function postFeedback({ request, env, params }) {
   const notes = (Array.isArray(b.studentNotes) ? b.studentNotes : []).slice(0, 100)
     .map(n => ({ userId: str(n.userId, 64), note: text(n.note, 1000) })).filter(n => n.note && ids.has(n.userId));
   const now = Date.now();
+  /* A flag is opened when an issue is first reported (or its note changes),
+     not every time the same feedback is saved again. */
+  const prev = await env.DB.prepare('SELECT material_issue, material_note, block_id FROM session_feedback WHERE session_id = ? AND teacher_id = ?').bind(s.id, g.user.id).first();
+  const newIssue = materialIssue && !(prev && prev.material_issue && prev.material_note === materialNote && prev.block_id === blockId);
   await env.DB.prepare(`INSERT INTO session_feedback (session_id, teacher_id, how_it_went, material_issue, material_note, block_id, student_notes, created_at, updated_at)
     VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (session_id, teacher_id) DO UPDATE SET how_it_went=excluded.how_it_went,
     material_issue=excluded.material_issue, material_note=excluded.material_note, block_id=excluded.block_id,
     student_notes=excluded.student_notes, updated_at=excluded.updated_at`)
     .bind(s.id, g.user.id, howItWent, materialIssue, materialNote, blockId, JSON.stringify(notes), now, now).run();
-  if (materialIssue) {
+  if (newIssue) {
     await env.DB.prepare(`INSERT INTO content_flags (id, template_id, block_id, note, origin, status, by_name, created_at)
       VALUES (?,?,?,?, 'teacher', 'open', ?, ?)`)
       .bind(randomId('fl'), c.template_id, blockId, materialNote || howItWent, g.user.name, now).run();
@@ -87,7 +91,7 @@ export async function myLearning({ request, env }) {
   for (const c of cycles) {
     const content = parseJson(c.content, { units: [] });
     const { results: sessions } = await env.DB.prepare(
-      `SELECT s.*, a.present FROM cycle_sessions s LEFT JOIN attendance a ON a.session_id = s.id AND a.user_id = ?
+      `SELECT s.*, a.present FROM cycle_sessions s LEFT JOIN cycle_attendance a ON a.session_id = s.id AND a.user_id = ?
         WHERE s.cycle_id = ? ORDER BY s.n`
     ).bind(g.user.id, c.id).all();
     const held = sessions.filter(s => s.status === 'held');
@@ -138,8 +142,8 @@ export async function overview({ request, env }) {
     `SELECT c.id, c.title, c.kind, c.status, c.template_id, c.start_date, c.end_date, u.name AS teacher_name,
        (SELECT COUNT(*) FROM cycle_sessions s WHERE s.cycle_id = c.id AND s.status != 'cancelled') AS planned,
        (SELECT COUNT(*) FROM cycle_sessions s WHERE s.cycle_id = c.id AND s.status = 'held') AS held,
-       (SELECT COUNT(*) FROM attendance a JOIN cycle_sessions s ON s.id = a.session_id WHERE s.cycle_id = c.id AND s.status = 'held') AS marked,
-       (SELECT COUNT(*) FROM attendance a JOIN cycle_sessions s ON s.id = a.session_id WHERE s.cycle_id = c.id AND s.status = 'held' AND a.present = 1) AS present,
+       (SELECT COUNT(*) FROM cycle_attendance a JOIN cycle_sessions s ON s.id = a.session_id WHERE s.cycle_id = c.id AND s.status = 'held') AS marked,
+       (SELECT COUNT(*) FROM cycle_attendance a JOIN cycle_sessions s ON s.id = a.session_id WHERE s.cycle_id = c.id AND s.status = 'held' AND a.present = 1) AS present,
        (SELECT COUNT(*) FROM cycle_students cs WHERE cs.cycle_id = c.id) AS students,
        (SELECT MAX(f.updated_at) FROM session_feedback f JOIN cycle_sessions s ON s.id = f.session_id WHERE s.cycle_id = c.id) AS last_fb,
        (SELECT COUNT(*) FROM content_flags fl WHERE fl.template_id = c.template_id AND fl.status = 'open') AS open_flags

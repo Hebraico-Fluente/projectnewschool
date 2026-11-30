@@ -41,7 +41,14 @@ export async function sessionView(view, { id }, me) {
     saver.onStatus((state, text) => { statusEl.textContent = text; statusEl.className = 'status' + (state === 'error' ? ' bad' : state === 'saved' ? ' ok' : ''); });
     saver.onConflict((server, mine) => {
       const ta = holder.querySelector(`textarea[data-slot="${CSS.escape(server.blockId + '|' + server.slotId)}"]`);
-      if (!ta) return;
+      if (!ta) {
+        /* The field is not on this page (the unit changed): never drop the
+           text silently — show it so it can be copied. */
+        holder.prepend(h('div', { class: 'conflict', role: 'alert' },
+          h('p', { text: 'לא ניתן היה לשמור טקסט שכתבת, כי השדה כבר לא קיים בשיעור הזה. העתיקו אותו מכאן:' }),
+          h('p', { class: 'answer', dir: 'auto', text: mine })));
+        return;
+      }
       const box = h('div', { class: 'conflict', role: 'alert' },
         h('p', { text: 'מישהו אחר שמר כאן גרסה אחרת בינתיים:' }),
         h('p', { class: 'answer', dir: 'auto', text: server.value || '(ריק)' }),

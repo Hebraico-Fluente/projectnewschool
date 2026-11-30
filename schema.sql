@@ -446,7 +446,7 @@ CREATE TABLE IF NOT EXISTS cycle_sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_cycle ON cycle_sessions(cycle_id);
 
-CREATE TABLE IF NOT EXISTS attendance (
+CREATE TABLE IF NOT EXISTS cycle_attendance (
   session_id TEXT NOT NULL REFERENCES cycle_sessions(id),
   user_id TEXT NOT NULL,
   present INTEGER NOT NULL DEFAULT 0,
@@ -454,7 +454,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   marked_at INTEGER NOT NULL,
   PRIMARY KEY (session_id, user_id)
 );
-CREATE INDEX IF NOT EXISTS idx_att_user ON attendance(user_id);
+CREATE INDEX IF NOT EXISTS idx_att_user ON cycle_attendance(user_id);
 
 -- What was written in the notebook during a session, one row per field, so
 -- two people typing in different fields never overwrite each other. `rev`

@@ -5,7 +5,7 @@
 | Suite | Command | Result |
 | --- | --- | --- |
 | Unit: content model, importer, docx normalizer | `npm run test:unit` | 26 / 26 |
-| End-to-end API (local Worker + D1) | `npm test` | 338 / 338 (229 pre-existing + 109 learn) |
+| End-to-end API (local Worker + D1) | `npm test` | 340 / 340 (229 pre-existing + 111 learn) |
 | Browser (Chromium; 390px and 1280px; axe) | `npm run test:browser` | 50 / 50 (admin, areas, notebook, autosave-after-sign-out) |
 
 Covered on purpose: stale saves (409 with the current value), a student absent / in another group / before the lesson was held (403), archived cycles read-only, republishing the master not changing an open cycle, substitute teacher scope, typing offline then closing the tab (queue replayed on reopen), RTL Arabic notebook, mixed Hebrew/Spanish lines, keyboard-only reach of the teacher home, reception refused everywhere.
@@ -30,3 +30,9 @@ Source: `Cuaderno digital 2026 - Espanol Nivel 1 Fundamentos.docx` (Drive).
 - Images are not imported (need R2). Mori has no link yet. 17 more notebooks to import and review.
 - `wrangler dev` cold start occasionally needs more than 60 s here; the harnesses wait 120 s.
 - A fresh reviewer read the whole branch: no critical findings; two important ones (autosave dropping text after a sign-out, swapping a session unit hiding notes) are fixed with tests; seven minor ones are listed as follow-ups in the branch summary.
+
+## Follow-ups from the final review
+
+Fixed: writing only while a cycle is running (M4); one material flag per reported issue, not per re-save (M5); `attendance` renamed to `cycle_attendance`, also in the production database, before any data (M6); admin preview takes direction from the language settings (M3); a save conflict on a field that is no longer on the page is shown, not dropped (M2).
+
+Left as is, on purpose: two tabs on the same lesson both offline can overwrite each other's browser queue (M1 — rare; the server still never loses a saved field); a manager's feedback is filed under the manager's name (M7 — accurate, just mixed into the inbox).
