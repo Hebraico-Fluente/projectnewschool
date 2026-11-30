@@ -1,0 +1,10 @@
+{
+  "intro": [],
+  "units": [
+    { "id": "u01", "n": 1, "title": "التعارف", "title_he": "היכרות", "skills": ["שאילת שאלות"], "quizlet": "",
+      "sections": [
+        { "id": "u01-s01", "kind": "warmup", "title": "أسئلة", "blocks": [
+          { "id": "u01-s01-b01", "type": "paragraph", "audience": "all", "lang": "ar", "text": "ما اسمك؟" },
+          { "id": "u01-s01-b02", "type": "prompt", "audience": "all", "lang": "mixed", "text": "1. ענו בערבית: ما اسمك؟", "slots": [ { "id": "s1", "label": "תשובה" } ] } ] } ] }
+  ]
+}

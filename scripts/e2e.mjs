@@ -9,6 +9,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { rmSync, existsSync, renameSync } from 'node:fs';
 import { trainingSuite } from './e2e-training.mjs';
+import { learnSuite } from './e2e-learn.mjs';
 
 const PORT = 8973;
 const B = `http://127.0.0.1:${PORT}`;
@@ -41,7 +42,7 @@ async function call(path, { method = 'GET', body, cookie } = {}) {
   return { status: r.status, body: j || {}, cookie: set.split(';')[0], rawCookie: set };
 }
 
-async function waitFor(url, tries = 60) {
+async function waitFor(url, tries = 120) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await bareFetch(url, { signal: AbortSignal.timeout(3000), redirect: 'manual' });
@@ -56,8 +57,8 @@ async function waitFor(url, tries = 60) {
   /* Kill stragglers from an aborted earlier run before binding the port.
      SIGKILL on workerd too: it ignores SIGTERM, keeps the port, and then the
      next run dies on "Address already in use" rather than anything useful. */
-  spawnSync('pkill', ['-9', '-f', `wrangler dev --port ${PORT}`]);
-  spawnSync('pkill', ['-9', '-f', 'workerd']);
+  spawnSync('pkill', ['-9', '-f', `wrangler-dist/cli.js dev --port ${PORT}`]);
+  spawnSync('pkill', ['-9', '-x', 'workerd']);  /* by name: -f would match any command line that mentions it */
   await new Promise(r => setTimeout(r, 1500));
   rmSync('.wrangler/state', { recursive: true, force: true });
   const hadDevVars = existsSync('.dev.vars');
@@ -69,7 +70,7 @@ async function waitFor(url, tries = 60) {
   const dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT),
     '--var', `STAFF_BOOTSTRAP_TOKEN:${BOOT}`,
     '--var', `STUDENT_CODE_PEPPER:${PEPPER}`
-  ], { stdio: ['ignore', 'pipe', 'pipe'] });
+  ], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   dev.stdout.on('data', () => { }); dev.stderr.on('data', () => { });
 
   const cleanup = code => {
@@ -379,6 +380,7 @@ async function waitFor(url, tries = 60) {
       (await call('/api/staff/bookings', { cookie: admin })).body.bookings.some(x => x.roomId === roomA));
 
     await trainingSuite({ call, ok, admin, student: studentLive });
+    await learnSuite({ call, ok, admin, student: studentLive });
 
     console.log('\nThrottle');
     for (let i = 0; i < 8; i++) {

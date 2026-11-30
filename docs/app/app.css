@@ -1,0 +1,186 @@
+/* New School · the notebook.
+   The world of a school exercise book: white paper, ballpoint-blue ink, a
+   red margin line. Ink blue is for what you can act on and for what the
+   class wrote; margin red is reserved for teacher-only material (the
+   teacher's red pen). Handwriting appears only where the class writes. */
+:root{
+  --paper:#ffffff; --desk:#eef1f7; --desk-2:#e3e8f2;
+  --ink:#1b2340; --ink-2:#4a5372; --ink-3:#565e7c;
+  --pen:#2448b8; --pen-soft:#e6ecfb; --pen-deep:#1a3590;
+  --margin:#a8281f; --margin-soft:#fbe9e7;
+  --rule:#d6deee; --line:#e4e9f3;
+  --ok:#1f7a52; --warn:#9a5b00; --bad:#b3261e;
+  --sans:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;
+  --hand:"Playpen Sans Hebrew","IBM Plex Sans Hebrew",cursive;
+  --r-ctl:10px; --r-page:4px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s8:48px;
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.6;font-feature-settings:"kern"}
+a{color:var(--pen);text-underline-offset:3px}
+a:hover{color:var(--pen-deep)}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;inset-inline-start:-9999px}
+.skip:focus{inset-inline-start:var(--s3);top:var(--s3);background:var(--paper);padding:var(--s2) var(--s3);z-index:30}
+button{font:inherit;cursor:pointer;color:inherit}
+button.link{background:none;border:0;color:var(--pen);text-decoration:underline;text-underline-offset:3px;padding:0}
+h1,h2,h3{letter-spacing:-.01em;font-weight:600;margin:0}
+h1{font-size:clamp(1.6rem,1.2rem + 1.4vw,2.1rem);line-height:1.2;margin-bottom:var(--s2)}
+h2{font-size:1.3rem;line-height:1.3}
+h3{font-size:1.05rem;line-height:1.35;margin:var(--s4) 0 var(--s2)}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);border-radius:var(--r-ctl);border:1.5px solid var(--pen);background:var(--pen);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--pen-deep);border-color:var(--pen-deep);color:#fff}
+.btn.secondary{background:var(--paper);color:var(--pen)}
+.btn.secondary:hover{background:var(--pen-soft);color:var(--pen-deep)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:var(--s1);margin-bottom:var(--s4)}
+.field label{font-size:.9rem;font-weight:500;color:var(--ink-2)}
+.field input,.field select,.field textarea{font:inherit;min-height:44px;padding:var(--s2) var(--s3);border:1.5px solid var(--rule);border-radius:var(--r-ctl);background:var(--paper);color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pen);outline:none;box-shadow:0 0 0 3px var(--pen-soft)}
+.toggle{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--pen)}
+
+/* top bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap;padding:var(--s3) var(--s5);background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:baseline;gap:var(--s2);text-decoration:none;color:var(--ink)}
+.brand .mark{width:10px;height:22px;align-self:center;border-inline-start:3px solid var(--margin);border-inline-end:3px solid var(--pen);border-radius:1px}
+.brand-name{font-weight:700;font-size:1.1rem}
+.brand-sub{color:var(--ink-3);font-size:.95rem}
+.who{display:flex;gap:var(--s4);align-items:center;font-size:.9rem;color:var(--ink-2);flex-wrap:wrap}
+
+main{max-width:var(--maxw);margin:0 auto;padding:var(--s6) var(--s4) var(--s8)}
+main:focus{outline:none}
+.loading,.empty{color:var(--ink-3)}
+.empty{padding:var(--s4) 0}
+.alert{border-inline-start:3px solid var(--bad);background:var(--paper);padding:var(--s3) var(--s4);border-radius:var(--r-ctl);color:var(--ink)}
+.crumbs{font-size:.9rem;margin:0 0 var(--s2)}
+.meta-line{color:var(--ink-3);font-size:.92rem;margin:0 0 var(--s4);display:flex;flex-wrap:wrap;column-gap:var(--s4);row-gap:2px}
+.status{min-height:1.5em;font-size:.88rem;color:var(--ink-3);margin:0}
+.status:not(:empty)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:6px;vertical-align:middle}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad);font-weight:600}
+.tag{display:inline-block;font-size:.8rem;font-weight:500;padding:1px 10px;border-radius:999px;background:var(--desk);color:var(--ink-2);vertical-align:middle}
+.tag.teacher{background:var(--margin-soft);color:var(--margin)}
+.section-title{margin-top:var(--s8);margin-bottom:var(--s3)}
+
+/* lesson bar, sticky over the page */
+.sessionbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--desk) 92%,transparent);backdrop-filter:blur(6px);padding:var(--s3) 0;margin-bottom:var(--s4);display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.sessionbar .crumbs a{font-weight:600}
+.sessionbar .meta-line{margin:0}
+.toolbar{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.sessionbar .toolbar,.card .toolbar{margin:0}
+
+/* ── the notebook page ───────────────────────────────────────────── */
+.notebook{position:relative;background:var(--paper);border-radius:var(--r-page);padding:var(--s6) var(--s5) var(--s8);padding-inline-start:calc(var(--s5) + 28px);box-shadow:0 1px 0 var(--desk-2),0 12px 28px -18px rgba(27,35,64,.35)}
+/* the red margin line of an exercise book, on the side the language reads from */
+.notebook::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:22px;width:0;border-inline-start:1.5px solid var(--margin);opacity:.55}
+.notebook .unit-head{padding-bottom:var(--s5);margin-bottom:var(--s2);border-bottom:1px solid var(--line)}
+.notebook .unit-head h1{font-size:clamp(1.7rem,1.3rem + 1.6vw,2.3rem)}
+.notebook .skills{display:flex;gap:var(--s2);flex-wrap:wrap;list-style:none;padding:0;margin:var(--s3) 0 0}
+.notebook .skills li{font-size:.85rem;padding:3px 12px;border-radius:999px;background:var(--pen-soft);color:var(--pen-deep);font-weight:500}
+.nb-section{padding:var(--s6) 0 var(--s2)}
+.nb-section + .nb-section{border-top:1px dashed var(--rule)}
+.nb-section > h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2) var(--s3)}
+.nb-section .kind{font-size:.8rem;font-weight:500;color:var(--pen);background:var(--pen-soft);padding:1px 10px;border-radius:999px;margin:0;order:2}
+.nb-section .smeta{font-size:.88rem;color:var(--ink-3);margin:var(--s1) 0 var(--s3)}
+.nb-section.staff{background:linear-gradient(var(--margin-soft),var(--margin-soft)) no-repeat;background-size:100% 100%;margin-inline:calc(-1 * var(--s5));padding-inline:var(--s5);border-radius:var(--r-page)}
+.nb-section.staff .kind{background:var(--paper);color:var(--margin)}
+.blk{margin:var(--s3) 0;max-width:68ch}
+.blk p{margin:0 0 var(--s1)}
+.blk h3{font-size:.98rem;color:var(--ink-2);margin:var(--s5) 0 var(--s1)}
+.blk ul,.blk ol{margin:0;padding-inline-start:1.3em}
+.blk li{margin:2px 0}
+/* teacher-only: the teacher's red pen in the margin */
+.blk[data-audience="teacher"]{position:relative;color:var(--ink-2)}
+.blk[data-audience="teacher"]::before{content:"";position:absolute;inset-inline-start:calc(-1 * (var(--s5) + 6px));top:4px;bottom:4px;border-inline-start:3px solid var(--margin);border-radius:2px}
+.blk .tag.teacher{margin-bottom:var(--s1)}
+.callout{background:var(--desk);border-radius:var(--r-ctl);padding:var(--s3) var(--s4)}
+.callout strong{display:block;font-weight:600;margin-bottom:var(--s1);color:var(--ink)}
+.blk[data-audience="teacher"] .callout{background:var(--margin-soft)}
+.example{margin:0;padding:var(--s2) var(--s4);border-inline-start:3px solid var(--pen-soft)}
+.example figcaption{font-size:.85rem;color:var(--ink-3);margin-bottom:2px}
+.example p{font-style:italic;color:var(--ink)}
+.dialogue p{margin:0 0 var(--s1)}
+.dialogue b{font-weight:600;color:var(--pen-deep)}
+.table-wrap{overflow-x:auto;border-radius:var(--r-ctl);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:var(--s2) var(--s3);text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--desk);font-weight:600;font-size:.9rem;color:var(--ink-2)}
+caption{text-align:start;font-weight:600;padding:var(--s2) var(--s3);color:var(--ink-2)}
+table.vocab td:first-child{font-weight:500}
+.missing-image{border:1.5px dashed var(--rule);border-radius:var(--r-ctl);padding:var(--s3);color:var(--ink-3);font-size:.9rem}
+
+/* where the class writes: ruled lines, handwriting in ballpoint blue */
+.slot{margin:0;max-width:68ch;display:grid;grid-template-columns:minmax(7rem,max-content) 1fr;column-gap:var(--s3);align-items:end}
+.slot label,.slot .slot-label{font-size:.8rem;color:var(--ink-3);line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12rem}
+.slot textarea,.slot .answer{display:block;width:100%;font-family:var(--hand);font-size:1.05rem;line-height:34px;color:var(--pen);border:0;border-radius:0;padding:0 4px;margin:0;overflow:hidden;
+  background:transparent repeating-linear-gradient(to bottom,transparent 0 33px,var(--rule) 33px 34px)}
+.slot textarea{height:34px;min-height:34px;resize:none}
+.slot textarea:focus{outline:none;background-color:var(--pen-soft);border-radius:6px 6px 0 0}
+.slot .answer{white-space:pre-wrap;min-height:34px}
+.blk .slot:first-of-type{margin-top:var(--s1)}
+@media (max-width:560px){.slot{grid-template-columns:1fr}.slot label,.slot .slot-label{line-height:1.4;margin-top:var(--s2)}}
+.slot.private label,.slot.private .slot-label{color:var(--margin)}
+.slot.private textarea{color:var(--margin)}
+.slot.private label::after{content:" · רק הצוות רואה"}
+.conflict{margin-top:var(--s2);border-inline-start:3px solid var(--warn);padding:var(--s2) var(--s3);font-size:.9rem;background:#fff6e6;border-radius:var(--r-ctl)}
+.conflict .actions{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
+
+/* home screens */
+.cards{display:grid;gap:var(--s4);grid-template-columns:1fr;list-style:none;padding:0;margin:0}
+@media (min-width:720px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--paper);border-radius:var(--r-page);padding:var(--s5);box-shadow:0 1px 0 var(--desk-2)}
+.card > h2,.card > h3{margin-top:0}
+.card .kind{font-size:.85rem;color:var(--pen);font-weight:500;margin:0 0 var(--s1)}
+.rows{list-style:none;padding:0;margin:0}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rows li:last-child{border-bottom:0}
+.big-number{font-size:1.05rem;font-weight:600;line-height:1.4}
+/* one dot per held lesson: filled = attended */
+.lessons-dots{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:var(--s3) 0 var(--s1)}
+.lessons-dots li{width:14px;height:14px;border-radius:50%;border:2px solid var(--pen)}
+.lessons-dots li.on{background:var(--pen)}
+ol.cards > li.card h3{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+fieldset.attendance{border:0;border-radius:var(--r-ctl);background:var(--desk);padding:var(--s3) var(--s4);margin:var(--s3) 0}
+fieldset.attendance legend{font-weight:600;padding:0 var(--s1)}
+form.feedback{background:var(--desk);border-radius:var(--r-ctl);padding:var(--s4);margin-top:var(--s3)}
+.codes code{font-size:1.05rem;letter-spacing:.06em;background:var(--pen-soft);color:var(--pen-deep);padding:2px 10px;border-radius:6px}
+
+/* admin */
+.tabs{display:flex;gap:var(--s1);margin-bottom:var(--s5);flex-wrap:wrap;background:var(--paper);padding:var(--s1);border-radius:calc(var(--r-ctl) + 4px);width:fit-content;max-width:100%}
+.tabs a{padding:var(--s2) var(--s4);text-decoration:none;color:var(--ink-2);border-radius:var(--r-ctl);font-weight:500;min-height:40px;display:inline-flex;align-items:center}
+.tabs a:hover{background:var(--desk);color:var(--ink)}
+.tabs a[aria-current="page"]{background:var(--pen);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s3);margin:var(--s4) 0}
+.stat{background:var(--paper);border-radius:var(--r-page);padding:var(--s4)}
+.stat b{display:block;font-size:1.5rem;font-weight:600;color:var(--ink)}
+.stat span{color:var(--ink-3);font-size:.9rem}
+main > div > .table-wrap,.card .table-wrap{background:var(--paper)}
+
+/* presentation mode: one section per screen, large type */
+.present{position:fixed;inset:0;background:var(--paper);z-index:40;overflow:auto;padding:var(--s8) 7vw 140px;font-size:clamp(1.25rem,2.2vw,1.9rem)}
+.present .stage{max-width:1100px;margin:0 auto}
+.present .nb-section{border:0;padding-top:0}
+.present .nb-section > h2{font-size:1.6em}
+.present .blk{max-width:none}
+.present .controls{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--s3);padding:var(--s3);background:color-mix(in srgb,var(--paper) 94%,transparent);border-top:1px solid var(--line);font-size:1rem}
+
+@media (max-width:560px){
+  main{padding:var(--s4) var(--s3) var(--s8)}
+  .notebook{padding:var(--s5) var(--s3) var(--s6);padding-inline-start:calc(var(--s3) + 22px)}
+  .notebook::before{inset-inline-start:14px}
+  .blk[data-audience="teacher"]::before{inset-inline-start:calc(-1 * (var(--s3) + 5px))}
+  .nb-section.staff{margin-inline:calc(-1 * var(--s3));padding-inline:var(--s3)}
+  .topbar{padding:var(--s3)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.tabs a{transition:background-color .15s ease,color .15s ease}
+  /* the one orchestrated moment: a lesson page settles in like a page turned */
+  .notebook{animation:page-in .35s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+@media print{.topbar,.sessionbar,.slot textarea{display:none}.notebook{box-shadow:none}}

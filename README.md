@@ -22,6 +22,10 @@ students, digital notebooks (מחברות דיגיטליות) and lesson materia
 | `wrangler.toml` | Worker + D1 config |
 | `functions/_training*.js`, `functions/api/staff/training.js` | Teacher onboarding — see [TEACHER-ONBOARDING.md](TEACHER-ONBOARDING.md) |
 | `scripts/e2e-training.mjs` | The onboarding half of `npm test` |
+| `docs/app/`, `functions/api/learn/`, `functions/_content.js`, `functions/_learn.js` | מחברות וסייקלים — notebooks, cycles, live session notebooks. See [LEARN.md](LEARN.md) |
+| `scripts/import-notebook.mjs`, `scripts/lib/` | Imports a Drive notebook into D1 (content never goes into git) |
+| `scripts/e2e-learn.mjs`, `tests/` | Learn API checks (in `npm test`), unit tests (`npm run test:unit`), browser tests (`npm run test:browser`) |
+| `superpowers/` | Design, plan and QA report for the learn area |
 
 ## Running it
 
