@@ -221,3 +221,20 @@ export async function updateSession({ request, env, params }) {
     .bind(next.unit_id, next.status, next.date, next.teacher_id, next.updated_at, s.id).run();
   return json({ ok: true, session: publicSession(next, content) });
 }
+
+/* Pickers for the admin screens. A pedagogical manager has no access to the
+   account list (/api/staff/users is admin-only), so these return just names. */
+export async function listTeachers({ request, env }) {
+  const g = await requireManager(request, env); if (g.res) return g.res;
+  const { results } = await env.DB.prepare('SELECT id, name FROM staff_users WHERE role = ? AND active = 1 ORDER BY name').bind(TEACHER_ROLE).all();
+  return json({ ok: true, teachers: results });
+}
+
+export async function listStudents({ request, env }) {
+  const g = await requireManager(request, env); if (g.res) return g.res;
+  const q = str(new URL(request.url).searchParams.get('q'), 60);
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, active FROM staff_users WHERE role = ? ${q ? 'AND name LIKE ?' : ''} ORDER BY name LIMIT 50`
+  ).bind(...(q ? [STUDENT_ROLE, '%' + q.replace(/[%_]/g, '') + '%'] : [STUDENT_ROLE])).all();
+  return json({ ok: true, students: results.map(s => ({ id: s.id, name: s.name, active: !!s.active })) });
+}

@@ -44,6 +44,8 @@ const ROUTES = [
   ['GET', /^\/flags$/, T.listFlags],
   ['POST', /^\/flags$/, T.createFlag],
   ['PATCH', new RegExp('^/flags/' + ID + '$'), T.updateFlag],
+  ['GET', /^\/teachers$/, C.listTeachers],
+  ['GET', /^\/students$/, C.listStudents],
   ['POST', /^\/cycles$/, C.createCycle],
   ['GET', /^\/cycles$/, C.listCycles],
   ['GET', new RegExp('^/cycles/' + ID + '$'), C.getCycle],

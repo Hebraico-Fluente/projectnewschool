@@ -258,5 +258,13 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('the archived course is not in the running list', !r.body.cycles.some(x => x.id === corp.body.cycle.id));
   ok('a teacher cannot open the overview', (await call(L + '/overview', { cookie: teach.cookie })).status === 403);
 
+  console.log('\nLearn · people pickers');
+  r = await call(L + '/teachers', { cookie: ped.cookie });
+  ok('the pedagogical manager can list teachers', r.body.ok && r.body.teachers.some(t => t.id === teach.id) && !r.body.teachers.some(t => t.id === ped.id));
+  ok('the list carries no emails', !JSON.stringify(r.body).includes('@'));
+  r = await call(L + '/students?q=' + encodeURIComponent('דנה'), { cookie: ped.cookie });
+  ok('students can be searched by name', r.body.ok && r.body.students.some(x => x.id === s1));
+  ok('a teacher cannot list students', (await call(L + '/students', { cookie: teach.cookie })).status === 403);
+
   return { mk, ped, teach, teach2, levelId, tplId, small, cycleId, corpId: corp.body.cycle.id, sA, sB, s1, s2, c1, c2, cOther, studentId: me.body.user.id };
 }
