@@ -5,3 +5,6 @@ node_modules/
 
 # Wrangler local state (D1, caches)
 .wrangler/
+
+# Real course content is imported into D1, never committed (public repo)
+content/
