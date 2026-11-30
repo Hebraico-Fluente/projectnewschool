@@ -6,12 +6,15 @@
        [--kind main|practice|course] [--out content/es-1.json] \
        [--push https://<host> --user <admin> --pass <password> [--template <id>]]
 
+   <file> may be the Drive Markdown export or the .docx itself (needs pandoc).
    Prints the import report. --out writes the canonical JSON (content/ is
    gitignored: real course content never goes into the repository).
    --push signs in and sends it to POST /api/learn/templates/import as a new
    draft (or a new draft of --template); publishing is a separate, reviewed step. */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { normalizePandoc } from './lib/docx-md.mjs';
 import { dirname } from 'node:path';
 import { parseNotebook } from './lib/parse-notebook.mjs';
 import { validateTemplate } from '../functions/_content.js';
@@ -24,7 +27,15 @@ if (!file || !opt('language')) {
   process.exit(2);
 }
 
-const { doc, report } = parseNotebook(readFileSync(file, 'utf8'), {
+/* A .docx goes through pandoc (needed for notebooks too large for Drive's
+   text export, which is cut off); Markdown is read as is. */
+let source;
+if (/\.docx$/i.test(file)) {
+  const p = spawnSync('pandoc', [file, '-t', 'gfm', '--wrap=none'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (p.status !== 0) { console.error('pandoc failed (is it installed?): ' + (p.stderr || p.error)); process.exit(1); }
+  source = normalizePandoc(p.stdout);
+} else source = readFileSync(file, 'utf8');
+const { doc, report } = parseNotebook(source, {
   language: opt('language'), sourceTitle: opt('title'), driveId: opt('drive')
 });
 const v = validateTemplate(doc);
