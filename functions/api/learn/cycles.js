@@ -209,6 +209,11 @@ export async function updateSession({ request, env, params }) {
   if (b.unitId !== undefined) {
     next.unit_id = b.unitId ? str(b.unitId, 16) : null;
     if (next.unit_id && !findUnit(content, next.unit_id)) return bad('היחידה לא קיימת במחברת של הסייקל.', 422);
+    /* What was written belongs to the unit it was written in: swapping the
+       unit would hide it. */
+    if (next.unit_id !== s.unit_id && await env.DB.prepare("SELECT 1 FROM cycle_entries WHERE session_id = ? AND value != '' LIMIT 1").bind(s.id).first()) {
+      return bad('כבר נכתבו הערות במחברת של המפגש הזה, ולכן אי אפשר להחליף את היחידה. אפשר להוסיף מפגש חדש ליחידה האחרת.', 409);
+    }
   }
   if (b.status !== undefined) { if (SESSION_STATUSES.indexOf(b.status) < 0) return bad('סטטוס לא חוקי.', 422); next.status = b.status; }
   if (b.date !== undefined) next.date = isoDate(b.date);

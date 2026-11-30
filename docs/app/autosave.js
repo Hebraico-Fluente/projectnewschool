@@ -48,12 +48,18 @@ export function createAutosave({ sessionId, api, storage = localStorage, delay =
       clearTimeout(retry); retry = setTimeout(flush, RETRY_MS);
       return;
     }
+    if (r.status === 401) {
+      /* Signed out mid-class: keep everything queued, keep trying, and say
+         so. Signing in again (another tab) lets the next retry through. */
+      status('error', 'לא נשמר — צריך להתחבר מחדש (מה שכתבת שמור בדפדפן)');
+      clearTimeout(retry); retry = setTimeout(flush, RETRY_MS);
+      return;
+    }
     if (r.status !== 200 && r.status !== 409) {
-      /* Refused for good (archived, no permission): stop retrying, keep the
-         text in the field, and say why. */
-      for (const e of batch) pending.delete(e.blockId + '|' + e.slotId);
-      persist();
-      status('error', 'לא נשמר — ' + (r.body.error || 'שגיאה'));
+      /* Refused (archived, no permission, a field the server no longer
+         knows): stop retrying but never throw the text away — it stays
+         queued in the browser and in the field. */
+      status('error', 'לא נשמר — ' + (r.body.error || 'שגיאה') + ' (מה שכתבת שמור בדפדפן)');
       return;
     }
     for (const s of r.body.saved || []) {

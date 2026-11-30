@@ -63,7 +63,7 @@ npm test
 npm run test:browser
 ```
 
-Unit (content model, importer, docx normalizer), end-to-end API (336 checks including the 229 that existed), and browser checks (Chromium, mobile and desktop, axe accessibility).
+Unit (content model, importer, docx normalizer), end-to-end API (338 checks including the 229 that existed), and browser checks (Chromium, mobile and desktop, axe accessibility).
 
 ## Not done yet
 

@@ -199,10 +199,10 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('the substitute writes in that session', (await put(sB.id, [{ blockId: 'u02-s01-b01', slotId: 's1', value: 'Vivo con mi familia', rev: 0 }], teach2.cookie)).body.ok === true);
   ok('but not in another one', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's3', value: 'x', rev: 0 }], teach2.cookie)).status === 403);
   ok('the substitute now sees the cycle in their list', (await call(L + '/cycles', { cookie: teach2.cookie })).body.cycles.length === 1);
-  r = await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: ped.cookie, body: { unitId: null } });
-  ok('a session without a unit opens with no unit', (await nb(sB.id, teach.cookie)).body.unit === null);
-  ok('and refuses writing', (await put(sB.id, [{ blockId: 'u02-s01-b01', slotId: 's1', value: 'x', rev: 1 }])).status === 422);
-  await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: ped.cookie, body: { unitId: 'u02' } });
+  const sNo = (await call(L + '/cycles/' + cycleId + '/sessions', { method: 'POST', cookie: ped.cookie, body: { date: '2026-09-20' } })).body.session;
+  ok('a session without a unit opens with no unit', (await nb(sNo.id, teach.cookie)).body.unit === null);
+  ok('and refuses writing', (await put(sNo.id, [{ blockId: 'u02-s01-b01', slotId: 's1', value: 'x', rev: 0 }])).status === 422);
+  await call(L + '/sessions/' + sNo.id, { method: 'PATCH', cookie: ped.cookie, body: { status: 'cancelled' } });
 
   await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'archived' } });
   ok('an archived notebook is read-only', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's2', value: 'x', rev: 0 }])).status === 403);
@@ -210,6 +210,10 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('and stays readable for the students who were there', r.body.ok === true && r.body.cycle.status === 'archived');
   ok('the teacher sees it as read-only', (await nb(sA.id, teach.cookie)).body.canWrite === false);
   await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'running' } });
+
+  r = await call(L + '/sessions/' + sA.id, { method: 'PATCH', cookie: teach.cookie, body: { unitId: 'u02' } });
+  ok('the unit of a session with notes cannot be swapped (the notes would vanish)', r.status === 409, String(r.status));
+  ok('and the session keeps its unit', (await nb(sA.id, teach.cookie)).body.unit.id === 'u01');
 
   console.log('\nLearn · feedback, summaries, overview');
   const fb = (sid, body, cookie = teach.cookie) => call(L + '/sessions/' + sid + '/feedback', { method: 'POST', cookie, body });
