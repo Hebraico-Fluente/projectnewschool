@@ -90,20 +90,24 @@ async function axe(page) {
 }
 
 (async () => {
-  spawnSync('pkill', ['-9', '-f', `wrangler dev --port ${PORT}`]);
-  spawnSync('pkill', ['-9', '-f', 'workerd']);
+  spawnSync('pkill', ['-9', '-f', `wrangler-dist/cli.js dev --port ${PORT}`]);
+  spawnSync('pkill', ['-9', '-x', 'workerd']);  /* by name: -f would match any command line that mentions it */
   await new Promise(r => setTimeout(r, 1500));
+  console.error('[browser] cleaned');
   rmSync('.wrangler/state', { recursive: true, force: true });
   const hadDevVars = existsSync('.dev.vars');
   if (hadDevVars) renameSync('.dev.vars', '.dev.vars.browser-backup');
   const s = spawnSync('npx', ['wrangler', 'd1', 'execute', 'teacher-room', '--local', '--file=schema.sql'], { encoding: 'utf8' });
   if (s.status !== 0) { console.error('schema failed', s.stderr.slice(0, 300)); process.exit(1); }
-  const dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--var', `STAFF_BOOTSTRAP_TOKEN:${BOOT}`, '--var', `STUDENT_CODE_PEPPER:${PEPPER}`], { stdio: 'ignore' });
+  console.error('[browser] schema applied');
+  const dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--var', `STAFF_BOOTSTRAP_TOKEN:${BOOT}`, '--var', `STUDENT_CODE_PEPPER:${PEPPER}`], { stdio: 'ignore', env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   let browser;
   const done = (code) => { try { browser && browser.close(); } catch { } try { dev.kill(); } catch { } if (hadDevVars) try { renameSync('.dev.vars.browser-backup', '.dev.vars'); } catch { } process.exit(code); };
   if (!await waitUp()) { console.error('wrangler dev never came up'); done(1); }
+  console.error('[browser] worker up');
   try {
     const data = await seed();
+    console.error('[browser] seeded');
     browser = await chromium.launch();
     const filter = process.argv[2] || '';
     const specs = readdirSync(new URL('.', import.meta.url)).filter(f => f.endsWith('.spec.mjs') && f.includes(filter)).sort();

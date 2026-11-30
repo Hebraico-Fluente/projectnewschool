@@ -57,8 +57,8 @@ async function waitFor(url, tries = 120) {
   /* Kill stragglers from an aborted earlier run before binding the port.
      SIGKILL on workerd too: it ignores SIGTERM, keeps the port, and then the
      next run dies on "Address already in use" rather than anything useful. */
-  spawnSync('pkill', ['-9', '-f', `wrangler dev --port ${PORT}`]);
-  spawnSync('pkill', ['-9', '-f', 'workerd']);
+  spawnSync('pkill', ['-9', '-f', `wrangler-dist/cli.js dev --port ${PORT}`]);
+  spawnSync('pkill', ['-9', '-x', 'workerd']);  /* by name: -f would match any command line that mentions it */
   await new Promise(r => setTimeout(r, 1500));
   rmSync('.wrangler/state', { recursive: true, force: true });
   const hadDevVars = existsSync('.dev.vars');
@@ -70,7 +70,7 @@ async function waitFor(url, tries = 120) {
   const dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT),
     '--var', `STAFF_BOOTSTRAP_TOKEN:${BOOT}`,
     '--var', `STUDENT_CODE_PEPPER:${PEPPER}`
-  ], { stdio: ['ignore', 'pipe', 'pipe'] });
+  ], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   dev.stdout.on('data', () => { }); dev.stderr.on('data', () => { });
 
   const cleanup = code => {

@@ -34,9 +34,7 @@ export default async function ({ browser, base, data, ok, as, axe }) {
   await page2.goto(url);
   await saved(page2);
   ok('reopening the page sends what was typed offline', await slot(page2, 'u01-s02-b01', 's2').inputValue() === 'sin red');
-  const r = await teacher.request.get(base + '/api/learn/sessions/' + data.sessions.es1.id + '/notebook');
-  const rj = await r.json();
-  if (!rj.entries) console.log('    notebook API answered', r.status(), JSON.stringify(rj).slice(0, 200));
+  const rj = await page2.evaluate(async (id) => (await fetch('/api/learn/sessions/' + id + '/notebook')).json(), data.sessions.es1.id);
   const e = (rj.entries || []).find(x => x.blockId === 'u01-s02-b01' && x.slotId === 's2');
   ok('it reaches the server once the connection is back', e && e.value === 'sin red');
 
