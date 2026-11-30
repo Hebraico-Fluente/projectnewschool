@@ -8,7 +8,7 @@
 
 **Tech Stack:** Cloudflare Workers + D1 (SQLite), vanilla JS ES modules, `node:test`, existing e2e harness (`scripts/e2e.mjs`), Playwright (pre-installed) + axe-core for browser checks.
 
-**Spec:** `docs/superpowers/specs/2026-11-30-cycles-system-design.md` (read §6 and §6.12 before any task).
+**Spec:** `superpowers/specs/2026-11-30-cycles-system-design.md` (read §6 and §6.12 before any task).
 
 ## Global Constraints
 
@@ -38,7 +38,7 @@
 - Modify: `schema.sql` (append "learn" section)
 - Create: `functions/_learn.js`, `functions/api/learn/router.js`, `scripts/e2e-learn.mjs`
 - Modify: `src/worker.js` (hand `/api/learn/*` to the router, like training), `scripts/e2e.mjs` (call `learnSuite` after `trainingSuite`), `package.json` (add `"test:unit": "node --test tests/"`)
-- Move: `docs/superpowers/` → `superpowers/` at repo root (docs/ is the public web root), update the spec/plan path references.
+- (Done at setup: docs/superpowers moved to superpowers/ — docs/ is the public web root.)
 
 **Interfaces — Produces:**
 - Tables (all `IF NOT EXISTS`, ids TEXT, times INTEGER ms):
