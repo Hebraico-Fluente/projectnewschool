@@ -6,6 +6,7 @@ import { requireSignedIn, bad, checkOrigin } from '../../_learn.js';
 import * as T from './templates.js';
 import * as C from './cycles.js';
 import * as S from './sessions.js';
+import * as I from './insights.js';
 
 export const PREFIX = '/api/learn';
 const ID = '([A-Za-z0-9_-]{1,64})';
@@ -54,7 +55,12 @@ const ROUTES = [
   ['GET', new RegExp('^/sessions/' + ID + '/notebook$'), S.getNotebook],
   ['PUT', new RegExp('^/sessions/' + ID + '/entries$'), S.putEntries],
   ['GET', new RegExp('^/sessions/' + ID + '/attendance$'), S.getAttendance],
-  ['PUT', new RegExp('^/sessions/' + ID + '/attendance$'), S.putAttendance]
+  ['PUT', new RegExp('^/sessions/' + ID + '/attendance$'), S.putAttendance],
+  ['POST', new RegExp('^/sessions/' + ID + '/feedback$'), I.postFeedback],
+  ['GET', /^\/feedback$/, I.listFeedback],
+  ['GET', /^\/me\/learning$/, I.myLearning],
+  ['GET', /^\/me\/teaching$/, I.myTeaching],
+  ['GET', /^\/overview$/, I.overview]
 ];
 
 export function addRoutes(list) { ROUTES.push(...list); }

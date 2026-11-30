@@ -211,5 +211,52 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('the teacher sees it as read-only', (await nb(sA.id, teach.cookie)).body.canWrite === false);
   await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'running' } });
 
+  console.log('\nLearn · feedback, summaries, overview');
+  const fb = (sid, body, cookie = teach.cookie) => call(L + '/sessions/' + sid + '/feedback', { method: 'POST', cookie, body });
+  ok('only the session\'s teacher leaves feedback', (await fb(sA.id, { howItWent: 'x' }, teach2.cookie)).status === 403);
+  ok('feedback needs a few words', (await fb(sA.id, { howItWent: '' })).status === 422);
+  const flagsBefore = (await call(L + '/flags?templateId=' + tplId, { cookie: ped.cookie })).body.flags.length;
+  r = await fb(sA.id, { howItWent: 'שיעור טוב, הקבוצה פעילה', materialIssue: true, materialNote: 'השאלה מנוסחת בגוף שלישי', blockId: 'u01-s02-b01',
+    studentNotes: [{ userId: s2, note: 'נעדרה, לשלוח סיכום' }] });
+  ok('the teacher leaves feedback', r.body.ok === true, JSON.stringify(r.body));
+  r = await call(L + '/flags?templateId=' + tplId, { cookie: ped.cookie });
+  ok('a material issue becomes a flag on the master notebook', r.body.flags.length === flagsBefore + 1 && r.body.flags[0].origin === 'teacher' && r.body.flags[0].blockId === 'u01-s02-b01');
+  r = await fb(sA.id, { howItWent: 'שיעור טוב מאוד', materialIssue: false });
+  ok('sending again updates the same feedback', r.body.ok && (await call(L + '/feedback', { cookie: ped.cookie })).body.feedback.length === 1);
+  r = await call(L + '/feedback', { cookie: ped.cookie });
+  const f0 = r.body.feedback[0];
+  ok('the inbox shows cycle, session and teacher', f0.cycleTitle.startsWith('ספרדית 1') && f0.sessionN === 1 && f0.teacherName === 'יואב מורה' && f0.howItWent === 'שיעור טוב מאוד');
+  ok('the inbox can show only reports with issues', (await call(L + '/feedback?issues=1', { cookie: ped.cookie })).body.feedback.length === 0);
+  ok('a teacher has no inbox', (await call(L + '/feedback', { cookie: teach.cookie })).status === 403);
+
+  await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: ped.cookie, body: { status: 'held' } });
+  await att(sB.id, [{ userId: s1, present: false }], ped.cookie);
+  r = await call(L + '/me/learning', { cookie: c1 });
+  const cur = r.body.current && r.body.current[0];
+  ok('a student sees how many lessons they attended', cur && cur.held === 2 && cur.attended === 1, JSON.stringify(r.body).slice(0, 300));
+  ok('and only the lessons they were in', cur && cur.sessions.length === 1 && cur.sessions[0].id === sA.id && cur.sessions[0].unitTitle === 'Saludos');
+  r = await call(L + '/me/learning', { cookie: c2 });
+  ok('an absent student has attended none', r.body.current[0].attended === 0 && r.body.current[0].sessions.length === 0);
+  await call(L + '/cycles/' + corp.body.cycle.id, { method: 'PATCH', cookie: ped.cookie, body: { status: 'archived' } });
+  r = await call(L + '/me/learning', { cookie: cOther });
+  ok('an archived cycle moves to the archive', r.body.archived.length === 1 && r.body.current.length === 0);
+  ok('staff have no student summary', (await call(L + '/me/learning', { cookie: teach.cookie })).status === 403);
+
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+  const sT = (await call(L + '/cycles/' + cycleId + '/sessions', { method: 'POST', cookie: ped.cookie, body: { date: today, unitId: 'u01' } })).body.session;
+  r = await call(L + '/me/teaching', { cookie: teach.cookie });
+  ok('the teacher\'s home shows today\'s session', r.body.ok && r.body.today.length === 1 && r.body.today[0].id === sT.id, JSON.stringify(r.body).slice(0, 300));
+  ok('and sessions waiting for feedback', r.body.awaitingFeedback.some(x => x.id === sB.id) && !r.body.awaitingFeedback.some(x => x.id === sA.id));
+  ok('and their current cycles (the archived course is not listed)', r.body.cycles.length === 1 && r.body.cycles[0].id === cycleId);
+  ok('a student has no teaching home', (await call(L + '/me/teaching', { cookie: c1 })).status === 403);
+
+  r = await call(L + '/overview', { cookie: ped.cookie });
+  const row = r.body.ok && r.body.cycles.find(x => x.id === cycleId);
+  ok('the overview counts sessions', row && row.planned === 3 && row.held === 2, JSON.stringify(row));
+  ok('and attendance', row && row.attendancePct === 50);
+  ok('and open flags and the last feedback', row && row.openFlags === 2 && row.lastFeedbackAt > 0);
+  ok('the archived course is not in the running list', !r.body.cycles.some(x => x.id === corp.body.cycle.id));
+  ok('a teacher cannot open the overview', (await call(L + '/overview', { cookie: teach.cookie })).status === 403);
+
   return { mk, ped, teach, teach2, levelId, tplId, small, cycleId, corpId: corp.body.cycle.id, sA, sB, s1, s2, c1, c2, cOther, studentId: me.body.user.id };
 }
