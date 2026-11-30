@@ -3,8 +3,10 @@
 
 import { json } from '../../_shared.js';
 import { requireSignedIn, bad, checkOrigin } from '../../_learn.js';
+import * as T from './templates.js';
 
 export const PREFIX = '/api/learn';
+const ID = '([A-Za-z0-9_-]{1,64})';
 
 async function listLanguages({ request, env }) {
   const g = await requireSignedIn(request, env);
@@ -28,7 +30,17 @@ async function listLevels({ request, env }) {
    PREFIX; capture groups become params.id, params.sub … in order. */
 const ROUTES = [
   ['GET', /^\/languages$/, listLanguages],
-  ['GET', /^\/levels$/, listLevels]
+  ['GET', /^\/levels$/, listLevels],
+  ['POST', /^\/levels$/, T.createLevel],
+  ['POST', /^\/templates\/import$/, T.importTemplate],
+  ['GET', /^\/templates$/, T.listTemplates],
+  ['GET', new RegExp('^/templates/' + ID + '$'), T.getTemplate],
+  ['POST', new RegExp('^/templates/' + ID + '/publish$'), T.publishTemplate],
+  ['GET', new RegExp('^/templates/' + ID + '/versions$'), T.listVersions],
+  ['POST', new RegExp('^/templates/' + ID + '/restore$'), T.restoreVersion],
+  ['GET', /^\/flags$/, T.listFlags],
+  ['POST', /^\/flags$/, T.createFlag],
+  ['PATCH', new RegExp('^/flags/' + ID + '$'), T.updateFlag]
 ];
 
 export function addRoutes(list) { ROUTES.push(...list); }
