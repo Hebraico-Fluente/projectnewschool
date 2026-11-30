@@ -27,4 +27,4 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "teacher-room"
-database_id = "586d4fad-7b90-4a24-a825-96f6ef728273"
+database_id = "8b5aab3f-d7e4-471b-8b45-4889453ee203"
