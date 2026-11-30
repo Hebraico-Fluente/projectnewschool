@@ -44,9 +44,11 @@ async function canSeeCycle(env, user, c) {
   return !!await env.DB.prepare('SELECT 1 FROM cycle_sessions WHERE cycle_id = ? AND teacher_id = ? LIMIT 1').bind(c.id, user.id).first();
 }
 
+/* Who can teach a cycle: a teacher, or a manager who teaches it themselves
+   (in a small school the owner often does). Reception and students cannot. */
+const TEACHING_ROLES = [TEACHER_ROLE, 'מנהל פדגוגי', 'אדמין'];
 async function teacherOk(env, id) {
-  const t = await env.DB.prepare('SELECT id, name FROM staff_users WHERE id = ? AND role = ? AND active = 1').bind(id, TEACHER_ROLE).first();
-  return t;
+  return env.DB.prepare(`SELECT id, name FROM staff_users WHERE id = ? AND active = 1 AND role IN (${TEACHING_ROLES.map(() => '?').join(',')})`).bind(id, ...TEACHING_ROLES).first();
 }
 
 export async function createCycle({ request, env }) {
@@ -62,7 +64,7 @@ export async function createCycle({ request, env }) {
   const levelId = b.levelId ? str(b.levelId, 64) : (kind === 'cycle' ? t.level_id || null : null);
   if (kind === 'cycle' && !levelId) return bad('לסייקל צריך רמה.', 422);
   const teacher = await teacherOk(env, str(b.teacherId, 64));
-  if (!teacher) return bad('המורה לא נמצא/ה (צריך חשבון פעיל בתפקיד מורה).', 422);
+  if (!teacher) return bad('המורה לא נמצא/ה (צריך חשבון פעיל של מורה או של ההנהלה).', 422);
   const now = Date.now();
   const c = {
     id: randomId('cy'), kind, level_id: levelId, template_id: t.id, template_rev: t.published_rev,
@@ -231,8 +233,8 @@ export async function updateSession({ request, env, params }) {
    account list (/api/staff/users is admin-only), so these return just names. */
 export async function listTeachers({ request, env }) {
   const g = await requireManager(request, env); if (g.res) return g.res;
-  const { results } = await env.DB.prepare('SELECT id, name FROM staff_users WHERE role = ? AND active = 1 ORDER BY name').bind(TEACHER_ROLE).all();
-  return json({ ok: true, teachers: results });
+  const { results } = await env.DB.prepare(`SELECT id, name, role FROM staff_users WHERE active = 1 AND role IN (${TEACHING_ROLES.map(() => '?').join(',')}) ORDER BY role != ?, name`).bind(...TEACHING_ROLES, TEACHER_ROLE).all();
+  return json({ ok: true, teachers: results.map(t => ({ id: t.id, name: t.name, role: t.role })) });
 }
 
 export async function listStudents({ request, env }) {

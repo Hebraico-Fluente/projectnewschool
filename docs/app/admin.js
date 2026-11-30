@@ -83,12 +83,14 @@ async function newCycle(body) {
   const kind = select(Object.entries(KIND), 'cycle');
   const level = select([['', '— בלי רמה —'], ...lv.body.levels.map(l => [l.id, l.title + ' (' + l.slug + ')'])], '');
   const tpl = select([['', '— בחרו מחברת —'], ...published.map(t => [t.id, t.title])], '');
-  const teacher = select([['', '— בחרו מורה —'], ...tc.body.teachers.map(t => [t.id, t.name])], '');
+  const teacher = select([['', '— בחרו מורה —'], ...tc.body.teachers.map(t => [t.id, t.role === 'מורה' ? t.name : t.name + ' (' + t.role + ')'])], '');
   const title = h('input', { type: 'text', maxlength: 200, dir: 'auto' }), client = h('input', { type: 'text', maxlength: 200 });
   const start = h('input', { type: 'date' }), end = h('input', { type: 'date' });
   const st = status();
   const form = h('form', {},
-    field('סוג', kind), field('רמה', level), field('מחברת', tpl), field('מורה', teacher), field('שם הסייקל', title),
+    field('סוג', kind), field('רמה', level), field('מחברת', tpl), field('מורה', teacher),
+    h('p', { class: 'login-hint', style: 'text-align:start;margin-top:-8px' }, 'המורה לא ברשימה? ', h('a', { href: '/dashboard', text: 'יצירת חשבון מורה בחדר המורים' }), ' (משתמשים ← משתמש חדש, תפקיד מורה).'),
+    field('שם הסייקל', title),
     field('לקוח (לקורס לארגון)', client), field('תאריך התחלה', start), field('תאריך סיום', end),
     h('button', { type: 'submit', class: 'btn', text: 'פתיחת הסייקל' }), st);
   form.addEventListener('submit', async (e) => {
@@ -98,8 +100,9 @@ async function newCycle(body) {
     if (!r.ok) { st.textContent = r.body.error || 'לא נפתח.'; return; }
     location.hash = '#/admin/cycles/' + r.body.cycle.id;
   });
-  body.append(h('h1', { text: 'סייקל חדש' }),
-    published.length ? null : alertBox('אין עדיין מחברת שפורסמה. קודם מייבאים ומפרסמים מחברת.'), form);
+  body.append(h('h1', { text: 'סייקל חדש' }));
+  if (!published.length) body.append(alertBox('אין עדיין מחברת שפורסמה. קודם מייבאים ומפרסמים מחברת.'));
+  body.append(form);
 }
 
 async function cyclePage(body, id, flash = '') {

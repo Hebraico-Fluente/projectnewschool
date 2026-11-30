@@ -86,7 +86,7 @@ export async function learnSuite({ call, ok, admin, student }) {
   const base = { kind: 'cycle', levelId, title: 'ספרדית 1 · ספטמבר–אוקטובר · שלישי', teacherId: teach.id, startDate: '2026-09-01', endDate: '2026-10-31' };
   ok('a cycle needs a published template', (await mkCycle({ ...base, templateId: unpub })).status === 422);
   ok('a teacher cannot open cycles', (await mkCycle({ ...base, templateId: tplId }, teach.cookie)).status === 403);
-  ok('the teacher must be a מורה', (await mkCycle({ ...base, templateId: tplId, teacherId: ped.id })).status === 422);
+  ok('reception cannot be a cycle\'s teacher', (await mkCycle({ ...base, templateId: tplId, teacherId: recep.id })).status === 422);
   /* publish the restored draft (rev 3): its unit 1 title is 'Saludos' */
   await call(L + '/templates/' + tplId + '/publish', { method: 'POST', cookie: ped.cookie, body: { rev: 3 } });
   r = await mkCycle({ ...base, templateId: tplId });
@@ -295,9 +295,12 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('and the class\'s common mistakes', r.body.mistakes.length === 1 && r.body.mistakes[0].wrong === 1 && !!r.body.mistakes[0].prompt);
   ok('a student cannot see class results', (await call(HW(sA.id) + '/results', { cookie: c1 })).status === 403);
 
+  const own = await mkCycle({ ...base, title: 'מנהלת מלמדת', templateId: tplId, teacherId: ped.id });
+  ok('a manager can teach a cycle themselves', own.status === 201, JSON.stringify(own.body).slice(0, 150));
+
   console.log('\nLearn · people pickers');
   r = await call(L + '/teachers', { cookie: ped.cookie });
-  ok('the pedagogical manager can list teachers', r.body.ok && r.body.teachers.some(t => t.id === teach.id) && !r.body.teachers.some(t => t.id === ped.id));
+  ok('the teacher list includes teachers and managers, not reception', r.body.ok && r.body.teachers.some(t => t.id === teach.id) && r.body.teachers.some(t => t.id === ped.id) && !r.body.teachers.some(t => t.id === recep.id));
   ok('the list carries no emails', !JSON.stringify(r.body).includes('@'));
   r = await call(L + '/students?q=' + encodeURIComponent('דנה'), { cookie: ped.cookie });
   ok('students can be searched by name', r.body.ok && r.body.students.some(x => x.id === s1));
