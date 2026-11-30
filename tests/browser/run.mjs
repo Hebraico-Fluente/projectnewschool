@@ -85,6 +85,8 @@ async function as(browser, who, opts = {}) {
 }
 
 async function axe(page) {
+  /* Measure the settled page, not a frame of its entry animation. */
+  await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => { }))));
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const res = await page.evaluate(async () => await window.axe.run(document, { resultTypes: ['violations'] }));
   return res.violations.filter(v => v.impact === 'serious' || v.impact === 'critical');

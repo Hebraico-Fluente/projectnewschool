@@ -42,7 +42,7 @@ export default async function ({ browser, base, data, ok, as, axe }) {
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.setViewportSize({ width: w, height: h });
     const v = await axe(page);
-    ok(`no serious accessibility problems on the notebook (${w}px)`, v.length === 0, v.map(x => x.id + ': ' + x.nodes.length).join(', '));
+    ok(`no serious accessibility problems on the notebook (${w}px)`, v.length === 0, v.map(x => x.id + ': ' + x.nodes.length + ' ' + x.nodes.slice(0, 2).map(n => n.target.join(' ') + ' ' + (n.any[0] && n.any[0].message || '').slice(0, 120)).join(' | ')).join(', '));
   }
   ok('the Spanish notebook runs left-to-right', await page.locator('article.notebook').getAttribute('dir') === 'ltr');
   ok('a mixed Hebrew/Spanish line finds its own direction', await page.locator('[data-block-id="u01-s04-b01"] [dir="auto"], [data-block-id="u01-s04-b01"][dir="auto"]').count() > 0);

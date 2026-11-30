@@ -400,9 +400,15 @@ async function waitFor(url, tries = 120) {
     console.log('\nServing');
     /* redirect:'manual' throughout — following one would leave the harness
        chasing the asset server's own .html/stem bounce. */
-    ok('bare domain serves the landing page', (await call('/')).status === 200);
-    ok('dashboard serves', (await call('/dashboard')).status === 200);
-    ok('mobile serves', (await call('/mobile')).status === 200);
+    /* The bare address opens the app; signed out, the dashboard pages lead
+       to the app's sign-in; signed in, they serve as before. */
+    let rr = await bareFetch(B + '/', { redirect: 'manual' });
+    ok('bare domain opens the app', rr.status === 302 && /\/app\/$/.test(rr.headers.get('location') || ''));
+    rr = await bareFetch(B + '/dashboard', { redirect: 'manual' });
+    ok('signed out, the dashboard leads to the sign-in', rr.status === 302 && /\/app\/$/.test(rr.headers.get('location') || ''));
+    ok('signed in, the dashboard serves', (await call('/dashboard', { cookie: admin })).status === 200);
+    ok('signed in, mobile serves', (await call('/mobile', { cookie: admin })).status === 200);
+    ok('the app serves', (await bareFetch(B + '/app/', { redirect: 'manual' })).status === 200);
     /* The .html form must redirect to the stem, not loop back to itself —
        rewriting '/' to '/index.html' in the Worker used to do exactly that. */
     const bounce = await call('/dashboard.html');

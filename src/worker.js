@@ -24,6 +24,7 @@ import * as bookings from '../functions/api/staff/bookings.js';
 import * as booking from '../functions/api/staff/booking.js';
 import * as training from '../functions/api/staff/training.js';
 import * as learn from '../functions/api/learn/router.js';
+import { currentStaff } from '../functions/_staff.js';
 
 const ROUTES = {
   'POST /api/staff/auth/login': login.onRequestPost,
@@ -79,6 +80,16 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
+
+    /* The bare address opens the app (it has its own sign-in); the old
+       landing page is gone. */
+    if (path === '/' && request.method === 'GET') return Response.redirect(url.origin + '/app/', 302);
+    /* Signed out, the dashboard pages send people to the same sign-in. A
+       password-reset link carries ?reset= and still opens the dashboard. */
+    if ((path === '/dashboard' || path === '/mobile') && request.method === 'GET' && !url.searchParams.has('reset')
+        && !(await currentStaff(request, env))) {
+      return Response.redirect(url.origin + '/app/', 302);
+    }
 
     const handler = ROUTES[request.method + ' ' + path];
     if (handler) return handler({ request, env });

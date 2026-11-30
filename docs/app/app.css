@@ -184,3 +184,54 @@ main > div > .table-wrap,.card .table-wrap{background:var(--paper)}
   @keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
 @media print{.topbar,.sessionbar,.slot textarea{display:none}.notebook{box-shadow:none}}
+
+/* ── app shell: installed app on phone and desktop ───────────────── */
+body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+body[data-role="student"] .staff-only{display:none}
+.topbar{padding-top:max(var(--s3),env(safe-area-inset-top))}
+.bottom-nav{display:none}
+@media (max-width:719px){
+  .bottom-nav{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:2px}
+  .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;border-radius:12px;
+    color:var(--ink-3);text-decoration:none;font-size:.74rem;font-weight:500;padding:4px 2px}
+  .bottom-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .bottom-nav a[aria-current="page"]{color:var(--pen);background:var(--pen-soft)}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .who a.staff-only{display:none}
+  body[data-role="manager"] main > div > nav.tabs{display:none}
+  .topbar{padding-inline:var(--s4)}
+}
+body.signed-out .topbar,body.signed-out .bottom-nav{display:none}
+
+/* ── sign-in: the cover of an exercise book ──────────────────────── */
+body.signed-out{background:var(--pen)}
+body.signed-out main{max-width:none;min-height:100dvh;display:grid;place-items:center;padding:var(--s5) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom))}
+.cover{width:100%;display:grid;place-items:center;position:relative}
+/* the cloth spine of the notebook, on the binding side */
+body.signed-out::before{content:"";position:fixed;inset-block:0;inset-inline-start:0;width:clamp(14px,3vw,34px);background:var(--pen-deep);box-shadow:inset -1px 0 0 rgba(255,255,255,.08)}
+.cover-label{width:min(440px,100%);background:var(--paper);border-radius:14px;padding:var(--s6) var(--s5) var(--s5);box-shadow:0 2px 0 rgba(0,0,0,.08),0 24px 48px -24px rgba(8,16,48,.55);position:relative}
+/* the printed frame of a school notebook label */
+.cover-label::before{content:"";position:absolute;inset:8px;border:1.5px solid var(--rule);border-radius:9px;pointer-events:none}
+.cover-school{margin:0;font-weight:700;color:var(--pen);font-size:1rem;letter-spacing:.01em}
+.cover-label h1{font-size:2rem;margin:2px 0 var(--s1)}
+.cover-sub{margin:0 0 var(--s5);color:var(--ink-3);font-size:.95rem}
+.label-tabs{display:flex;gap:var(--s1);background:var(--desk);border-radius:12px;padding:4px;margin-bottom:var(--s4);position:relative}
+.label-tabs [role="tab"]{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--ink-2);font-weight:500}
+.label-tabs [role="tab"][aria-selected="true"]{background:var(--paper);color:var(--pen-deep);font-weight:600;box-shadow:0 1px 2px rgba(27,35,64,.12)}
+/* each field is a line on the label, written in ink */
+.label-line{display:flex;flex-direction:column;margin-bottom:var(--s4);position:relative}
+.label-line label{font-size:.85rem;color:var(--ink-2);font-weight:500}
+.label-line input{font-family:var(--hand);font-size:1.15rem;color:var(--pen);border:0;border-bottom:1.5px solid var(--rule);border-radius:0;background:transparent;padding:6px 2px;min-height:44px}
+.label-line input:focus{outline:none;border-bottom-color:var(--pen);background:var(--pen-soft)}
+.label-line input::placeholder{color:#9aa3bd}
+.cover-label .btn{width:100%;min-height:48px;margin-top:var(--s2);font-size:1.02rem}
+.login-hint{margin:var(--s3) 0 0;font-size:.88rem;color:var(--ink-3);text-align:center}
+.login-error{margin:var(--s3) 0 0;color:var(--bad);font-weight:500;min-height:1.4em;text-align:center}
+.login-error:empty{min-height:0;margin:0}
+@media (prefers-reduced-motion:no-preference){
+  .cover-label{animation:label-in .45s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes label-in{from{opacity:0;transform:translateY(10px) rotate(-.6deg)}to{opacity:1;transform:none}}
+}
+/* cloth of a notebook cover: a fine woven texture, barely there */
+body.signed-out{background-color:var(--pen);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.04) 0 2px,transparent 2px 6px)}

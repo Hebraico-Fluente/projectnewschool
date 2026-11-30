@@ -2,9 +2,17 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מחברות וסייקלים · New School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New School · המחברות</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#2448b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="New School">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Playpen+Sans+Hebrew:wght@400;500&display=swap">
 <link rel="stylesheet" href="./app.css">
@@ -16,12 +24,13 @@
   <a class="brand" href="#/"><span class="mark" aria-hidden="true"></span><span class="brand-name">New School</span><span class="brand-sub">המחברות</span></a>
   <nav class="who" aria-label="חשבון">
     <span id="who-name"></span>
-    <a href="/dashboard">חדר המורים</a>
+    <a href="/dashboard" class="staff-only">חדר המורים</a>
     <button type="button" id="sign-out" class="link">יציאה</button>
   </nav>
 </header>
-<main id="view" tabindex="-1" aria-live="polite">
+<main id="view" tabindex="-1">
   <p class="loading">טוען…</p>
 </main>
+<nav class="bottom-nav" aria-label="ניווט ראשי"></nav>
 </body>
 </html>
