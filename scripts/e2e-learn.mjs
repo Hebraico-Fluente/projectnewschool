@@ -266,6 +266,35 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('the archived course is not in the running list', !r.body.cycles.some(x => x.id === corp.body.cycle.id));
   ok('a teacher cannot open the overview', (await call(L + '/overview', { cookie: teach.cookie })).status === 403);
 
+  console.log('\nLearn · homework');
+  const HW = (sid) => L + '/sessions/' + sid + '/homework';
+  r = await call(HW(sA.id), { cookie: c1 });
+  ok('a student who attended gets homework built from the unit', r.body.ok && r.body.items.length >= 4, JSON.stringify(r.body).slice(0, 200));
+  ok('the homework carries no answers', !/"answer"|"accept"/.test(JSON.stringify(r.body)));
+  const items = r.body.items || [];
+  ok('an absent student gets none', (await call(HW(sA.id), { cookie: c2 })).status === 403);
+  ok('a student of another group gets none', (await call(HW(sA.id), { cookie: cOther })).status === 403);
+  const ch = items.find(i => i.kind === 'choice');
+  const ans = (itemId, answer, cookie = c1) => call(HW(sA.id) + '/answer', { method: 'POST', cookie, body: { itemId, answer } });
+  r = await ans(ch.id, 'zzz-not-an-option');
+  ok('a wrong answer is explained, with the right one', r.body.ok && r.body.result === 'wrong' && !!r.body.expected && !!r.body.explain);
+  r = await ans(ch.id, r.body.expected);
+  ok('and can be tried again', r.body.result === 'correct');
+  ok('an unknown item is refused', (await ans('nope:1:type:t', 'x')).status === 422);
+  ok('staff cannot answer as a student', (await ans(ch.id, 'x', teach.cookie)).status === 403);
+  const card = items.find(i => i.kind === 'card');
+  r = await call(HW(sA.id) + '/answer', { method: 'POST', cookie: c1, body: { itemId: card.id, reveal: true } });
+  ok('a flashcard can be turned over without counting as an answer', r.body.ok && !!r.body.expected && !r.body.result);
+  r = await call(HW(sA.id) + '/answer', { method: 'POST', cookie: c1, body: { itemId: card.id, self: 'knew' } });
+  ok('and the student says whether they knew it', r.body.result === 'correct');
+  r = await call(HW(sA.id), { cookie: c1 });
+  ok('progress is kept per item', r.body.progress && r.body.progress[ch.id] === 'correct');
+  r = await call(HW(sA.id) + '/results', { cookie: teach.cookie });
+  const mine = r.body.ok && r.body.students.find(s => s.userId === s1);
+  ok('the teacher sees who did the homework', mine && mine.answered === 2 && mine.correct === 2, JSON.stringify(r.body).slice(0, 300));
+  ok('and the class\'s common mistakes', r.body.mistakes.length === 1 && r.body.mistakes[0].wrong === 1 && !!r.body.mistakes[0].prompt);
+  ok('a student cannot see class results', (await call(HW(sA.id) + '/results', { cookie: c1 })).status === 403);
+
   console.log('\nLearn · people pickers');
   r = await call(L + '/teachers', { cookie: ped.cookie });
   ok('the pedagogical manager can list teachers', r.body.ok && r.body.teachers.some(t => t.id === teach.id) && !r.body.teachers.some(t => t.id === ped.id));

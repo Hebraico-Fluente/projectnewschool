@@ -7,6 +7,7 @@ import * as T from './templates.js';
 import * as C from './cycles.js';
 import * as S from './sessions.js';
 import * as I from './insights.js';
+import * as HW from './homework.js';
 
 export const PREFIX = '/api/learn';
 const ID = '([A-Za-z0-9_-]{1,64})';
@@ -62,7 +63,10 @@ const ROUTES = [
   ['GET', /^\/feedback$/, I.listFeedback],
   ['GET', /^\/me\/learning$/, I.myLearning],
   ['GET', /^\/me\/teaching$/, I.myTeaching],
-  ['GET', /^\/overview$/, I.overview]
+  ['GET', /^\/overview$/, I.overview],
+  ['GET', new RegExp('^/sessions/' + ID + '/homework$'), HW.getHomework],
+  ['POST', new RegExp('^/sessions/' + ID + '/homework/answer$'), HW.answerHomework],
+  ['GET', new RegExp('^/sessions/' + ID + '/homework/results$'), HW.homeworkResults]
 ];
 
 export function addRoutes(list) { ROUTES.push(...list); }

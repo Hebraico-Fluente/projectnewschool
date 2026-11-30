@@ -94,6 +94,16 @@ function sessionCard(cycle, s, canEdit) {
     panel.replaceChildren(open ? '' : attendanceSheet(s, statusEl));
   });
   const fbBtn = h('button', { type: 'button', class: 'link', text: 'משוב על השיעור' });
+  const hwBtn = h('button', { type: 'button', class: 'link', text: 'תוצאות שיעורי בית' });
+  hwBtn.addEventListener('click', async () => {
+    const x = await api('/api/learn/sessions/' + s.id + '/homework/results');
+    if (!x.ok) { panel.replaceChildren(alertBox(x.body.error || 'לא ניתן לטעון.')); return; }
+    panel.replaceChildren(h('div', { class: 'hw-results' },
+      h('h4', { text: 'מי עשה (' + x.body.total + ' שאלות)' }),
+      x.body.students.length ? h('ul', { class: 'rows' }, x.body.students.map(p => h('li', {}, h('span', { text: p.name }), h('span', { class: 'meta-line', text: p.correct + ' נכונות מתוך ' + p.answered + ' שנענו' })))) : h('p', { class: 'empty', text: 'עוד אף אחד לא התחיל.' }),
+      x.body.mistakes.length ? h('h4', { text: 'הטעויות הנפוצות בכיתה' }) : null,
+      x.body.mistakes.length ? h('ul', { class: 'rows' }, x.body.mistakes.map(m => h('li', {}, h('span', { dir: 'auto', text: m.prompt + ' → ' + m.answer }), h('span', { class: 'tag teacher', text: m.wrong + ' טעויות' })))) : null));
+  });
   fbBtn.addEventListener('click', () => panel.replaceChildren(feedbackForm(s, statusEl)));
   const stateTag = h('span', { class: 'tag', text: STATUS[s.status] || s.status });
   return h('li', { class: 'card', 'data-session-id': s.id },
@@ -101,7 +111,7 @@ function sessionCard(cycle, s, canEdit) {
     h('div', { class: 'field' }, h('label', { for: sel.id, text: 'יחידה למפגש ' + s.n }), sel),
     h('div', { class: 'toolbar' },
       s.unitId ? h('a', { class: 'btn', href: '#/session/' + s.id, text: 'פתיחת המחברת' }) : null,
-      canEdit ? att : null, canEdit ? held : null, canEdit && s.status === 'held' ? fbBtn : null),
+      canEdit ? att : null, canEdit ? held : null, canEdit && s.status === 'held' ? fbBtn : null, s.status === 'held' && s.unitId ? hwBtn : null),
     panel, statusEl);
 }
 

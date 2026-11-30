@@ -6,7 +6,7 @@ function lessons(c) {
   if (!c.sessions.length) return h('p', { class: 'empty', text: 'עוד אין שיעורים שהשתתפת בהם בסייקל הזה.' });
   return h('ul', { class: 'rows' }, c.sessions.map(s => h('li', {},
     h('a', { href: '#/session/' + s.id, dir: 'auto', text: s.unitTitle || 'מפגש ' + s.n }),
-    h('span', { class: 'meta-line', text: fmtDate(s.date) }))));
+    h('span', { class: 'lesson-actions' }, h('a', { class: 'btn secondary small', href: '#/homework/' + s.id, text: 'שיעורי בית' }), h('span', { class: 'meta-line', text: fmtDate(s.date) })))));
 }
 
 function card(c) {

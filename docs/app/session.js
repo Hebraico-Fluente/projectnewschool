@@ -21,6 +21,7 @@ export async function sessionView(view, { id }, me) {
       metaLine(['מפגש ' + session.n, session.date && fmtDate(session.date), cycle.status === 'archived' && 'בארכיון'])),
     h('div', { class: 'toolbar' },
       isStaff && unit ? h('button', { type: 'button', class: 'btn secondary', id: 'present-btn', text: 'מצב הצגה' }) : null,
+      !isStaff && unit ? h('a', { class: 'btn', href: '#/homework/' + session.id, text: 'שיעורי בית' }) : null,
       canWrite ? statusEl : null));
   const holder = h('div');
   view.replaceChildren(bar, holder);

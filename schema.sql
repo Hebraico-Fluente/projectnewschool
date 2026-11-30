@@ -482,3 +482,16 @@ CREATE TABLE IF NOT EXISTS session_feedback (
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (session_id, teacher_id)
 );
+
+-- Homework answers. Items are rebuilt from the cycle's frozen notebook
+-- (functions/_homework.js), so only the answer and its result are stored.
+CREATE TABLE IF NOT EXISTS homework_attempts (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES cycle_sessions(id),
+  user_id TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  answer TEXT NOT NULL DEFAULT '',
+  result TEXT NOT NULL CHECK (result IN ('correct','almost','wrong')),
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_hw_session_user ON homework_attempts(session_id, user_id);

@@ -1,38 +1,306 @@
 {
-  "intro": [ { "id": "intro-b01", "type": "paragraph", "audience": "all", "lang": "he", "text": "כל שיעור עומד בפני עצמו." } ],
-  "units": [
-    { "id": "u01", "n": 1, "title": "Saludos", "title_he": "ברכות", "skills": ["Hacer preguntas", "Oraciones descriptivas"], "quizlet": "https://quizlet.com/example/1",
-      "sections": [
-        { "id": "u01-s01", "kind": "intro_round", "title": "Ronda de introducción", "blocks": [
-          { "id": "u01-s01-b01", "type": "paragraph", "audience": "all", "lang": "es", "text": "Soy [nombre]. Me gusta ____." },
-          { "id": "u01-s01-b02", "type": "example", "audience": "all", "lang": "es", "lines": ["Soy Ana. Me gustan los libros."] } ] },
-        { "id": "u01-s02", "kind": "warmup", "title": "Preguntas de calentamiento", "blocks": [
-          { "id": "u01-s02-b01", "type": "prompt", "audience": "all", "lang": "es", "text": "1. ¿Cómo te llamas?",
-            "slots": [ { "id": "s1", "label": "Respuesta del estudiante 1" }, { "id": "s2", "label": "Respuesta del estudiante 2" } ] } ] },
-        { "id": "u01-s03", "kind": "activity", "title": "Actividad 1: Primera reunión", "meta": "PREGUNTAS · 20 MINUTOS · EN PAREJAS", "blocks": [
-          { "id": "u01-s03-b01", "type": "list", "audience": "all", "lang": "es", "items": ["Los estudiantes se dividirán en parejas."] },
-          { "id": "u01-s03-b02", "type": "callout", "audience": "all", "lang": "es", "label": "BANCO DE PREGUNTAS", "items": ["¿Dónde vives?"] },
-          { "id": "u01-s03-b03", "type": "callout", "audience": "teacher", "lang": "es", "label": "PARA EL PROFESOR", "items": ["Explique cada etapa."] },
-          { "id": "u01-s03-b04", "type": "dialogue", "audience": "all", "lang": "es", "lines": [ { "who": "Estudiante A", "text": "¿Soy famoso?" } ] },
-          { "id": "u01-s03-b05", "type": "image_missing", "audience": "all", "lang": "he", "src": "https://drive.google.com/file/d/SOURCE/view" } ] },
-        { "id": "u01-s04", "kind": "grammar", "title": "מילות שאלה", "blocks": [
-          { "id": "u01-s04-b01", "type": "paragraph", "audience": "all", "lang": "mixed", "text": "משתמשים ב־ser כדי לתאר תכונות קבועות." },
-          { "id": "u01-s04-b02", "type": "table", "audience": "all", "lang": "mixed", "header": ["המילה", "שימוש"], "rows": [["Qué", "לשאול על דברים"]] } ] },
-        { "id": "u01-s05", "kind": "vocabulary", "title": "Vocabulario", "blocks": [
-          { "id": "u01-s05-b01", "type": "vocab_table", "audience": "all", "lang": "mixed", "group": "VERBOS", "rows": [ { "term": "vivir", "he": "לחיות" } ] } ] },
-        { "id": "u01-s06", "kind": "homework", "title": "Tarea con Mori", "blocks": [
-          { "id": "u01-s06-b01", "type": "link", "audience": "all", "lang": "es", "text": "Quizlet", "href": "https://quizlet.com/example/1" },
-          { "id": "u01-s06-b02", "type": "heading", "audience": "all", "lang": "es", "text": "Chatbot" } ] },
-        { "id": "u01-s07", "kind": "review", "title": "חזרה · יחידה 1", "blocks": [
-          { "id": "u01-s07-b01", "type": "writable", "audience": "all", "lang": "he", "slots": [ { "id": "s1", "label": "מה למדתי" } ] } ] },
-        { "id": "u01-s08", "kind": "answers", "title": "Respuestas", "blocks": [
-          { "id": "u01-s08-b01", "type": "list", "audience": "teacher", "lang": "es", "items": ["¿Dónde vives?"] } ] },
-        { "id": "u01-s09", "kind": "teacher_note", "title": "Para el profesor", "blocks": [
-          { "id": "u01-s09-b01", "type": "paragraph", "audience": "teacher", "lang": "es", "text": "Combinaciones recomendadas." } ] },
-        { "id": "u01-s10", "kind": "other", "title": "Extra", "blocks": [] }
-      ] },
-    { "id": "u02", "n": 2, "title": "Familia", "title_he": "משפחה", "skills": [], "quizlet": "",
-      "sections": [ { "id": "u02-s01", "kind": "warmup", "title": "Preguntas", "blocks": [
-        { "id": "u02-s01-b01", "type": "prompt", "audience": "all", "lang": "es", "text": "¿Con quién vives?", "slots": [ { "id": "s1", "label": "Respuesta" } ] } ] } ] }
-  ]
+ "intro": [
+  {
+   "id": "intro-b01",
+   "type": "paragraph",
+   "audience": "all",
+   "lang": "he",
+   "text": "כל שיעור עומד בפני עצמו."
+  }
+ ],
+ "units": [
+  {
+   "id": "u01",
+   "n": 1,
+   "title": "Saludos",
+   "title_he": "ברכות",
+   "skills": [
+    "Hacer preguntas",
+    "Oraciones descriptivas"
+   ],
+   "quizlet": "https://quizlet.com/example/1",
+   "sections": [
+    {
+     "id": "u01-s01",
+     "kind": "intro_round",
+     "title": "Ronda de introducción",
+     "blocks": [
+      {
+       "id": "u01-s01-b01",
+       "type": "paragraph",
+       "audience": "all",
+       "lang": "es",
+       "text": "Soy [nombre]. Me gusta ____."
+      },
+      {
+       "id": "u01-s01-b02",
+       "type": "example",
+       "audience": "all",
+       "lang": "es",
+       "lines": [
+        "Soy Ana. Me gustan los libros."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u01-s02",
+     "kind": "warmup",
+     "title": "Preguntas de calentamiento",
+     "blocks": [
+      {
+       "id": "u01-s02-b01",
+       "type": "prompt",
+       "audience": "all",
+       "lang": "es",
+       "text": "1. ¿Cómo te llamas?",
+       "slots": [
+        {
+         "id": "s1",
+         "label": "Respuesta del estudiante 1"
+        },
+        {
+         "id": "s2",
+         "label": "Respuesta del estudiante 2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u01-s03",
+     "kind": "activity",
+     "title": "Actividad 1: Primera reunión",
+     "meta": "PREGUNTAS · 20 MINUTOS · EN PAREJAS",
+     "blocks": [
+      {
+       "id": "u01-s03-b01",
+       "type": "list",
+       "audience": "all",
+       "lang": "es",
+       "items": [
+        "Los estudiantes se dividirán en parejas."
+       ]
+      },
+      {
+       "id": "u01-s03-b02",
+       "type": "callout",
+       "audience": "all",
+       "lang": "es",
+       "label": "BANCO DE PREGUNTAS",
+       "items": [
+        "¿Dónde vives?"
+       ]
+      },
+      {
+       "id": "u01-s03-b03",
+       "type": "callout",
+       "audience": "teacher",
+       "lang": "es",
+       "label": "PARA EL PROFESOR",
+       "items": [
+        "Explique cada etapa."
+       ]
+      },
+      {
+       "id": "u01-s03-b04",
+       "type": "dialogue",
+       "audience": "all",
+       "lang": "es",
+       "lines": [
+        {
+         "who": "Estudiante A",
+         "text": "¿Soy famoso?"
+        }
+       ]
+      },
+      {
+       "id": "u01-s03-b05",
+       "type": "image_missing",
+       "audience": "all",
+       "lang": "he",
+       "src": "https://drive.google.com/file/d/SOURCE/view"
+      }
+     ]
+    },
+    {
+     "id": "u01-s04",
+     "kind": "grammar",
+     "title": "מילות שאלה",
+     "blocks": [
+      {
+       "id": "u01-s04-b01",
+       "type": "paragraph",
+       "audience": "all",
+       "lang": "mixed",
+       "text": "משתמשים ב־ser כדי לתאר תכונות קבועות."
+      },
+      {
+       "id": "u01-s04-b02",
+       "type": "table",
+       "audience": "all",
+       "lang": "mixed",
+       "header": [
+        "המילה",
+        "שימוש"
+       ],
+       "rows": [
+        [
+         "Qué",
+         "לשאול על דברים"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u01-s05",
+     "kind": "vocabulary",
+     "title": "Vocabulario",
+     "blocks": [
+      {
+       "id": "u01-s05-b01",
+       "type": "vocab_table",
+       "audience": "all",
+       "lang": "mixed",
+       "group": "VERBOS",
+       "rows": [
+        {
+         "term": "vivir",
+         "he": "לחיות"
+        },
+        {
+         "term": "trabajar",
+         "he": "לעבוד"
+        },
+        {
+         "term": "leer",
+         "he": "לקרוא"
+        },
+        {
+         "term": "bailar",
+         "he": "לרקוד"
+        },
+        {
+         "term": "cómo",
+         "he": "איך"
+        },
+        {
+         "term": "dónde",
+         "he": "איפה"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u01-s06",
+     "kind": "homework",
+     "title": "Tarea con Mori",
+     "blocks": [
+      {
+       "id": "u01-s06-b01",
+       "type": "link",
+       "audience": "all",
+       "lang": "es",
+       "text": "Quizlet",
+       "href": "https://quizlet.com/example/1"
+      },
+      {
+       "id": "u01-s06-b02",
+       "type": "heading",
+       "audience": "all",
+       "lang": "es",
+       "text": "Chatbot"
+      }
+     ]
+    },
+    {
+     "id": "u01-s07",
+     "kind": "review",
+     "title": "חזרה · יחידה 1",
+     "blocks": [
+      {
+       "id": "u01-s07-b01",
+       "type": "writable",
+       "audience": "all",
+       "lang": "he",
+       "slots": [
+        {
+         "id": "s1",
+         "label": "מה למדתי"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u01-s08",
+     "kind": "answers",
+     "title": "Respuestas",
+     "blocks": [
+      {
+       "id": "u01-s08-b01",
+       "type": "list",
+       "audience": "teacher",
+       "lang": "es",
+       "items": [
+        "¿Dónde vives?"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u01-s09",
+     "kind": "teacher_note",
+     "title": "Para el profesor",
+     "blocks": [
+      {
+       "id": "u01-s09-b01",
+       "type": "paragraph",
+       "audience": "teacher",
+       "lang": "es",
+       "text": "Combinaciones recomendadas."
+      }
+     ]
+    },
+    {
+     "id": "u01-s10",
+     "kind": "other",
+     "title": "Extra",
+     "blocks": []
+    }
+   ]
+  },
+  {
+   "id": "u02",
+   "n": 2,
+   "title": "Familia",
+   "title_he": "משפחה",
+   "skills": [],
+   "quizlet": "",
+   "sections": [
+    {
+     "id": "u02-s01",
+     "kind": "warmup",
+     "title": "Preguntas",
+     "blocks": [
+      {
+       "id": "u02-s01-b01",
+       "type": "prompt",
+       "audience": "all",
+       "lang": "es",
+       "text": "¿Con quién vives?",
+       "slots": [
+        {
+         "id": "s1",
+         "label": "Respuesta"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

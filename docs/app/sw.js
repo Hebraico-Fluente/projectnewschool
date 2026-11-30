@@ -1,9 +1,9 @@
 /* Offline shell for the installed app. Static files of /app/ are served
    from cache and refreshed in the background; the API is never cached — a
    notebook always comes from the server (and typed text has its own queue). */
-const CACHE = 'ns-app-v2';
+const CACHE = 'ns-app-v3';
 const SHELL = ['./', './index.html', './app.css', './api.js', './dom.js', './router.js', './login.js', './notebook.js',
-  './autosave.js', './session.js', './student.js', './teacher.js', './admin.js', './present.js', './manifest.webmanifest', './icons/icon-192.png'];
+  './autosave.js', './session.js', './student.js', './teacher.js', './admin.js', './present.js', './homework.js', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

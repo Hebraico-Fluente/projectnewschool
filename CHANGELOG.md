@@ -8,3 +8,10 @@
 - Attendance, teacher feedback after each lesson (material issues become flags), student summary, teacher home, admin overview and feedback inbox.
 - New pages under `/app/`; links from the dashboard. Schema additions only.
 - Tests: unit (`npm run test:unit`), learn e2e (in `npm test`), browser (`npm run test:browser`).
+
+## Interactive homework (Phase 2, first part)
+
+- Every lesson a student attended has homework built from the unit's vocabulary (word and translation as printed in the notebook): multiple choice, write the translation (an accent slip counts as "almost", with a note), and self-assessed flashcards.
+- Answers are checked on the server; the answer is never sent before the student answers. Every answer gets feedback; the round ends with a summary (what went well, what to practise) and a round on the mistakes only.
+- Teachers see, per lesson, who did the homework and the class's most common mistakes.
+- New table `homework_attempts`.

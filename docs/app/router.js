@@ -7,6 +7,7 @@ import { h, alertBox } from './dom.js';
 const view = document.getElementById('view');
 const ROUTES = [
   [/^#\/session\/([\w-]+)$/, (m) => import('./session.js').then(x => (v, me) => x.sessionView(v, { id: m[1] }, me))],
+  [/^#\/homework\/([\w-]+)$/, (m) => import('./homework.js').then(x => (v, me) => x.homeworkView(v, { id: m[1] }, me))],
   [/^#\/cycle\/([\w-]+)$/, (m) => import('./teacher.js').then(x => (v, me) => x.cycleView(v, { id: m[1] }, me))],
   [/^#\/admin(\/.*)?$/, (m) => import('./admin.js').then(x => (v, me) => x.adminView(v, { path: m[1] || '/' }, me))],
   [/^#?\/?$/, () => homeFor]
