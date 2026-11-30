@@ -78,5 +78,69 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('flags list for the template', r.body.ok && r.body.flags.length === 2);
   ok('a student cannot report flags', (await call(L + '/flags', { method: 'POST', cookie: student, body: { templateId: tplId, note: 'x' } })).status === 403);
 
-  return { mk, ped, teach, teach2, levelId, tplId, small };
+  console.log('\nLearn · cycles');
+  const lvl2 = (await call(L + '/levels', { method: 'POST', cookie: ped.cookie, body: { languageCode: 'ar', slug: 'ar-1', title: 'ערבית 1' } })).body.level.id;
+  const unpub = (await imp({ levelId: lvl2, languageCode: 'ar', kind: 'main', title: 'ערבית', doc: small })).body.template.id;
+  const mkCycle = (body, cookie = ped.cookie) => call(L + '/cycles', { method: 'POST', cookie, body });
+  const base = { kind: 'cycle', levelId, title: 'ספרדית 1 · ספטמבר–אוקטובר · שלישי', teacherId: teach.id, startDate: '2026-09-01', endDate: '2026-10-31' };
+  ok('a cycle needs a published template', (await mkCycle({ ...base, templateId: unpub })).status === 422);
+  ok('a teacher cannot open cycles', (await mkCycle({ ...base, templateId: tplId }, teach.cookie)).status === 403);
+  ok('the teacher must be a מורה', (await mkCycle({ ...base, templateId: tplId, teacherId: ped.id })).status === 422);
+  /* publish the restored draft (rev 3): its unit 1 title is 'Saludos' */
+  await call(L + '/templates/' + tplId + '/publish', { method: 'POST', cookie: ped.cookie, body: { rev: 3 } });
+  r = await mkCycle({ ...base, templateId: tplId });
+  ok('a cycle is opened from the published template', r.status === 201 && r.body.cycle.status === 'planned' && r.body.cycle.templateRev === 3, JSON.stringify(r.body).slice(0, 200));
+  const cycleId = r.body.cycle && r.body.cycle.id;
+  r = await call(L + '/cycles/' + cycleId, { cookie: teach.cookie });
+  ok('its teacher sees it, with units and notes blocks frozen in', r.body.ok && r.body.cycle.units.length === 2 &&
+    r.body.cycle.units[0].title === 'Saludos' && r.body.cycle.intro.length === 1, JSON.stringify(r.body).slice(0, 300));
+  ok('the cycle response carries no content blob', !JSON.stringify(r.body).includes('"blocks"'));
+  const re = JSON.parse(JSON.stringify(small)); re.units[0].title = 'Cambiado';
+  await imp({ templateId: tplId, languageCode: 'es', kind: 'main', title: 'Español 1', doc: re });
+  await call(L + '/templates/' + tplId + '/publish', { method: 'POST', cookie: ped.cookie, body: { rev: 4 } });
+  r = await call(L + '/cycles/' + cycleId, { cookie: ped.cookie });
+  ok('republishing the master does not change an open cycle', r.body.cycle.units[0].title === 'Saludos');
+  ok('another teacher cannot open it', (await call(L + '/cycles/' + cycleId, { cookie: teach2.cookie })).status === 403);
+  ok('a student cannot open the cycle admin view', (await call(L + '/cycles/' + cycleId, { cookie: student })).status === 403);
+  r = await call(L + '/cycles', { cookie: teach2.cookie });
+  ok('another teacher does not see it listed', r.body.ok && r.body.cycles.length === 0);
+  r = await call(L + '/cycles', { cookie: teach.cookie });
+  ok('its teacher sees it listed', r.body.ok && r.body.cycles.length === 1);
+  const corp = await mkCycle({ kind: 'corporate', templateId: tplId, title: 'משרד החוץ · ספרדית', client: 'משרד החוץ', teacherId: teach.id, startDate: '2026-11-01', endDate: '2026-12-31' });
+  ok('a course outside the cycles needs no level', corp.status === 201 && corp.body.cycle.levelId === null);
+  r = await call(L + '/cycles?kind=corporate', { cookie: ped.cookie });
+  ok('and is listed separately', r.body.cycles.length === 1 && r.body.cycles[0].kind === 'corporate');
+
+  console.log('\nLearn · students and sessions');
+  r = await call(L + '/cycles/' + cycleId + '/students', { method: 'POST', cookie: ped.cookie, body: { newNames: ['דנה כהן', 'אורי לוי'] } });
+  ok('pasted names become student accounts with codes', r.status === 200 && r.body.created.length === 2 && !!r.body.created[0].code, JSON.stringify(r.body).slice(0, 200));
+  const [s1, s2] = (r.body.created || []).map(c => c.id);
+  const codes = (r.body.created || []).map(c => c.code);
+  const me = await call('/api/staff/auth/me', { cookie: student });
+  r = await call(L + '/cycles/' + cycleId + '/students', { method: 'POST', cookie: ped.cookie, body: { userIds: [me.body.user.id, teach2.id] } });
+  ok('existing students are added; non-students are refused', r.body.added === 1 && r.body.refused.length === 1, JSON.stringify(r.body));
+  ok('a teacher cannot enrol students', (await call(L + '/cycles/' + cycleId + '/students', { method: 'POST', cookie: teach.cookie, body: { newNames: ['x'] } })).status === 403);
+  r = await call(L + '/cycles/' + cycleId, { cookie: ped.cookie });
+  ok('the cycle lists 3 students', r.body.cycle.students.length === 3);
+  const addS = (body) => call(L + '/cycles/' + cycleId + '/sessions', { method: 'POST', cookie: ped.cookie, body });
+  const sA = (await addS({ date: '2026-09-01', unitId: 'u01' })).body.session;
+  const sB = (await addS({ date: '2026-09-08' })).body.session;
+  ok('sessions are numbered in order', sA && sB && sA.n === 1 && sB.n === 2);
+  ok('a unit that is not in the cycle is refused', (await addS({ date: '2026-09-15', unitId: 'u99' })).status === 422);
+  r = await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: teach.cookie, body: { unitId: 'u02' } });
+  ok('the teacher picks the unit for a session', r.body.ok && r.body.session.unitId === 'u02');
+  ok('another teacher cannot', (await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: teach2.cookie, body: { unitId: 'u01' } })).status === 403);
+  ok('a teacher cannot move the date', (await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: teach.cookie, body: { date: '2026-09-09' } })).status === 403);
+  r = await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'running' } });
+  ok('the cycle starts running', r.body.ok && r.body.cycle.status === 'running');
+  r = await call(L + '/cycles/' + corp.body.cycle.id, { method: 'PATCH', cookie: ped.cookie, body: { status: 'archived' } });
+  ok('archive', r.body.cycle.status === 'archived');
+  r = await call(L + '/cycles/' + corp.body.cycle.id, { method: 'PATCH', cookie: ped.cookie, body: { status: 'running' } });
+  ok('and reopen', r.body.cycle.status === 'running');
+  ok('reception has no cycles', (await call(L + '/cycles', { cookie: recep.cookie })).status === 403);
+  r = await call(L + '/cycles/' + cycleId + '/students/' + s2, { method: 'DELETE', cookie: ped.cookie });
+  ok('a student can be removed from a cycle', r.body.ok);
+  await call(L + '/cycles/' + cycleId + '/students', { method: 'POST', cookie: ped.cookie, body: { userIds: [s2] } });
+
+  return { mk, ped, teach, teach2, levelId, tplId, small, cycleId, corpId: corp.body.cycle.id, sA, sB, s1, s2, codes, studentId: me.body.user.id };
 }

@@ -42,7 +42,7 @@ async function call(path, { method = 'GET', body, cookie } = {}) {
   return { status: r.status, body: j || {}, cookie: set.split(';')[0], rawCookie: set };
 }
 
-async function waitFor(url, tries = 60) {
+async function waitFor(url, tries = 120) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await bareFetch(url, { signal: AbortSignal.timeout(3000), redirect: 'manual' });

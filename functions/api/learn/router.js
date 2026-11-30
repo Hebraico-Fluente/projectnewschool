@@ -4,6 +4,7 @@
 import { json } from '../../_shared.js';
 import { requireSignedIn, bad, checkOrigin } from '../../_learn.js';
 import * as T from './templates.js';
+import * as C from './cycles.js';
 
 export const PREFIX = '/api/learn';
 const ID = '([A-Za-z0-9_-]{1,64})';
@@ -40,7 +41,15 @@ const ROUTES = [
   ['POST', new RegExp('^/templates/' + ID + '/restore$'), T.restoreVersion],
   ['GET', /^\/flags$/, T.listFlags],
   ['POST', /^\/flags$/, T.createFlag],
-  ['PATCH', new RegExp('^/flags/' + ID + '$'), T.updateFlag]
+  ['PATCH', new RegExp('^/flags/' + ID + '$'), T.updateFlag],
+  ['POST', /^\/cycles$/, C.createCycle],
+  ['GET', /^\/cycles$/, C.listCycles],
+  ['GET', new RegExp('^/cycles/' + ID + '$'), C.getCycle],
+  ['PATCH', new RegExp('^/cycles/' + ID + '$'), C.updateCycle],
+  ['POST', new RegExp('^/cycles/' + ID + '/students$'), C.addStudents],
+  ['DELETE', new RegExp('^/cycles/' + ID + '/students/' + ID + '$'), C.removeStudent],
+  ['POST', new RegExp('^/cycles/' + ID + '/sessions$'), C.addSession],
+  ['PATCH', new RegExp('^/sessions/' + ID + '$'), C.updateSession]
 ];
 
 export function addRoutes(list) { ROUTES.push(...list); }
