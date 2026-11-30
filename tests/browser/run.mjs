@@ -69,7 +69,8 @@ async function seed() {
   const arTpl = await publish(arLevel, 'ar', fixture('template-rtl.json'), 'ערבית 1');
   const arCycle = await open(arTpl, arLevel, 'ערבית 1 · רביעי');
   const a1 = (await call(L + '/cycles/' + arCycle + '/sessions', { method: 'POST', cookie: admin, body: { date: '2026-09-02', unitId: 'u01' } })).body.session;
-  return { admin, teacher, adminUser: { user: 'office', pass: 'admin-pass-1' }, esLevel, esTpl, esCycle, arCycle, sessions: { es1: s1, es2: s2, ar1: a1 }, students: st };
+  const lone = (await call('/api/staff/users', { method: 'POST', cookie: admin, body: { name: 'תלמיד בלי קבוצה', user: 'lonely', role: 'תלמיד' } })).body;
+  return { admin, teacher, loneCode: lone.code, adminUser: { user: 'office', pass: 'admin-pass-1' }, esLevel, esTpl, esCycle, arCycle, sessions: { es1: s1, es2: s2, ar1: a1 }, students: st };
 }
 
 /* A signed-in browser context. Login goes through the context's own request

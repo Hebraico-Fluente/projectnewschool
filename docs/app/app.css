@@ -98,3 +98,10 @@ caption{text-align:start;font-weight:600;font-size:.85rem;letter-spacing:.04em;p
 
 @media (prefers-reduced-motion:no-preference){.btn,.tabs a{transition:background-color .15s,border-color .15s}}
 @media print{.topbar,.sessionbar,.slot textarea{display:none}}
+.section-title{margin-top:var(--s6)}
+.kind{font-size:.8rem;letter-spacing:.04em;color:var(--color-accent-700);font-weight:600;margin:0 0 2px}
+fieldset.attendance{border:1px solid var(--color-divider);border-radius:var(--radius);padding:var(--s2) var(--s3);margin:var(--s2) 0}
+.card .rows li{align-items:center}
+ul.cards,ol.cards{list-style:none;padding:0;margin:0}
+.present .stage{max-width:1100px;margin:0 auto;padding-bottom:120px}
+.present .controls{flex-wrap:wrap;align-items:center;background:var(--color-paper);padding:var(--s2)}
