@@ -9,6 +9,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { rmSync, existsSync, renameSync } from 'node:fs';
 import { trainingSuite } from './e2e-training.mjs';
+import { learnSuite } from './e2e-learn.mjs';
 
 const PORT = 8973;
 const B = `http://127.0.0.1:${PORT}`;
@@ -379,6 +380,7 @@ async function waitFor(url, tries = 60) {
       (await call('/api/staff/bookings', { cookie: admin })).body.bookings.some(x => x.roomId === roomA));
 
     await trainingSuite({ call, ok, admin, student: studentLive });
+    await learnSuite({ call, ok, admin, student: studentLive });
 
     console.log('\nThrottle');
     for (let i = 0; i < 8; i++) {

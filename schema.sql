@@ -332,3 +332,153 @@ CREATE TABLE IF NOT EXISTS training_audit (
 );
 CREATE INDEX IF NOT EXISTS idx_taudit_at ON training_audit(at);
 CREATE INDEX IF NOT EXISTS idx_taudit_subject ON training_audit(subject_user_id, at);
+
+-- ── learn: master notebooks, cycles, live session notebooks ──────────────
+-- Phase 1 of the Learning OS (superpowers/specs/2026-11-30-cycles-system-design.md).
+-- Accounts are staff_users (students are role תלמיד). Course content is
+-- imported straight into D1 and never committed: the repository is public.
+
+CREATE TABLE IF NOT EXISTS languages (
+  code TEXT PRIMARY KEY,                 -- 'es'
+  name_he TEXT NOT NULL,
+  dir TEXT NOT NULL DEFAULT 'ltr' CHECK (dir IN ('ltr','rtl')),
+  font_stack TEXT NOT NULL DEFAULT '',
+  explain_lang TEXT NOT NULL DEFAULT 'he',
+  mori_url TEXT,                         -- the homework chatbot; NULL = not connected
+  sort INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO languages (code, name_he, dir, sort) VALUES
+  ('es','ספרדית','ltr',1), ('it','איטלקית','ltr',2), ('fr','צרפתית','ltr',3),
+  ('de','גרמנית','ltr',4), ('en','אנגלית','ltr',5), ('ar','ערבית','rtl',6);
+
+CREATE TABLE IF NOT EXISTS levels (
+  id TEXT PRIMARY KEY,
+  language_code TEXT NOT NULL REFERENCES languages(code),
+  slug TEXT NOT NULL UNIQUE,             -- 'es-1'
+  title TEXT NOT NULL,                   -- 'Nivel 1 · Fundamentos'
+  cefr TEXT,                             -- shown only when set; never claimed
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
+-- A master notebook. Edited as a draft, read by cycles as its last
+-- published snapshot (same pattern as training_modules).
+CREATE TABLE IF NOT EXISTS templates (
+  id TEXT PRIMARY KEY,
+  level_id TEXT,                         -- NULL for a course outside the levels
+  language_code TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'main' CHECK (kind IN ('main','practice','course')),
+  title TEXT NOT NULL,
+  source_json TEXT NOT NULL DEFAULT '{}',-- {drive_id, title, imported_at}
+  draft TEXT NOT NULL DEFAULT '{}',
+  published TEXT,
+  rev INTEGER NOT NULL DEFAULT 0,
+  published_rev INTEGER NOT NULL DEFAULT 0,
+  published_at INTEGER,
+  updated_at INTEGER NOT NULL,
+  updated_by TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS template_versions (
+  id TEXT PRIMARY KEY,
+  template_id TEXT NOT NULL REFERENCES templates(id),
+  rev INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('import','save','publish','restore')),
+  snapshot TEXT NOT NULL,
+  by_name TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tv_template ON template_versions(template_id, created_at);
+
+-- Problems in the material: found by the importer, reported by a teacher,
+-- or noted by an admin. Flagged, never silently fixed.
+CREATE TABLE IF NOT EXISTS content_flags (
+  id TEXT PRIMARY KEY,
+  template_id TEXT NOT NULL,
+  block_id TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL,
+  origin TEXT NOT NULL CHECK (origin IN ('import','teacher','admin')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','resolved')),
+  by_name TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  resolved_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_flags_template ON content_flags(template_id, status);
+
+-- A group's run of a level (or a course outside the cycles). `content` is a
+-- frozen copy of the template version it was opened from: editing the
+-- master later never changes an archived cycle.
+CREATE TABLE IF NOT EXISTS cycles (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL DEFAULT 'cycle' CHECK (kind IN ('cycle','corporate','course')),
+  level_id TEXT,
+  template_id TEXT NOT NULL,
+  template_rev INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  title TEXT NOT NULL,
+  client TEXT NOT NULL DEFAULT '',
+  teacher_id TEXT NOT NULL DEFAULT '',
+  start_date TEXT NOT NULL DEFAULT '',
+  end_date TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','running','archived')),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cycles_teacher ON cycles(teacher_id);
+
+CREATE TABLE IF NOT EXISTS cycle_students (
+  cycle_id TEXT NOT NULL REFERENCES cycles(id),
+  user_id TEXT NOT NULL,
+  added_at INTEGER NOT NULL,
+  PRIMARY KEY (cycle_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cs_user ON cycle_students(user_id);
+
+CREATE TABLE IF NOT EXISTS cycle_sessions (
+  id TEXT PRIMARY KEY,
+  cycle_id TEXT NOT NULL REFERENCES cycles(id),
+  n INTEGER NOT NULL,
+  date TEXT NOT NULL DEFAULT '',
+  unit_id TEXT,                          -- units are independent: any order
+  teacher_id TEXT,                       -- a substitute for this one session
+  status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','held','cancelled')),
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_cycle ON cycle_sessions(cycle_id);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  session_id TEXT NOT NULL REFERENCES cycle_sessions(id),
+  user_id TEXT NOT NULL,
+  present INTEGER NOT NULL DEFAULT 0,
+  marked_by TEXT NOT NULL DEFAULT '',
+  marked_at INTEGER NOT NULL,
+  PRIMARY KEY (session_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_att_user ON attendance(user_id);
+
+-- What was written in the notebook during a session, one row per field, so
+-- two people typing in different fields never overwrite each other. `rev`
+-- is the per-field optimistic lock.
+CREATE TABLE IF NOT EXISTS cycle_entries (
+  session_id TEXT NOT NULL REFERENCES cycle_sessions(id),
+  block_id TEXT NOT NULL,
+  slot_id TEXT NOT NULL,
+  value TEXT NOT NULL DEFAULT '',
+  rev INTEGER NOT NULL DEFAULT 0,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (session_id, block_id, slot_id)
+);
+
+CREATE TABLE IF NOT EXISTS session_feedback (
+  session_id TEXT NOT NULL REFERENCES cycle_sessions(id),
+  teacher_id TEXT NOT NULL,
+  how_it_went TEXT NOT NULL DEFAULT '',
+  material_issue INTEGER NOT NULL DEFAULT 0,
+  material_note TEXT NOT NULL DEFAULT '',
+  block_id TEXT NOT NULL DEFAULT '',
+  student_notes TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (session_id, teacher_id)
+);
