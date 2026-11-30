@@ -156,6 +156,32 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 @media (prefers-reduced-motion:reduce){
   .ob-anim,.ob-bar>span,.ob-module,.ob-option,.ob-node{animation:none!important;transition:none!important}
 }
+
+/* ── New School identity layer ────────────────────────────────────────────
+   Same language as the notebook app (/app/): ballpoint blue for what you can
+   act on, the red margin line of an exercise book, numbers that do not jump. */
+html{-webkit-text-size-adjust:100%}
+body{-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+button{transition-property:transform,background-color,color,box-shadow;transition-duration:.15s;transition-timing-function:ease}
+button:active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active:not(:disabled){transform:none}}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:2px;border-radius:6px}
+/* the exercise-book margin along the working page */
+.ns-main{position:relative}
+@media (min-width:900px){.ns-main::before{content:"";position:absolute;inset-block:0;inset-inline-start:14px;border-inline-start:1.5px solid var(--color-accent-2);opacity:.6;pointer-events:none}}
+/* the rail: an ink-blue cover with a lighter active tab */
+.ns-rail{box-shadow:inset 1px 0 0 rgba(255,255,255,.04)}
+.ns-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:24px;background:var(--color-paper);border-radius:14px;box-shadow:0 0 0 1px rgba(27,35,64,.06),0 1px 2px rgba(27,35,64,.04),0 8px 20px -14px rgba(27,35,64,.25);overflow:hidden}
+.ns-ledger>div{padding:16px 18px 15px;display:flex;flex-direction:column;gap:6px;position:relative}
+.ns-ledger>div+div::before{content:"";position:absolute;inset-block:14px;inset-inline-start:0;border-inline-start:1px solid var(--color-neutral-200)}
+.ns-ledger .lbl{font:500 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)}
+.ns-ledger .num{font:600 30px/1 'IBM Plex Sans Hebrew',Arial,sans-serif;letter-spacing:-.02em;color:var(--color-text)}
+.ns-ledger .sub{font:400 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)}
+.ns-ledger .hot .num{color:var(--color-accent-2)}
+.ns-ledger .hot::after{content:"";position:absolute;inset-inline:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--color-accent-2)}
+@media (max-width:640px){.ns-ledger>div+div::before{inset-block:0;inset-inline:14px;border-inline-start:0;border-top:1px solid var(--color-neutral-200);height:0}}
 </style>
 </helmet>
 <sc-if value="{{ isLocked }}">
@@ -199,7 +225,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <div style="display:flex;align-items:center;gap:9px;margin-top:13px;background:var(--color-critical-tint);border-radius:10px;padding:10px 12px;font:500 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-critical)"><span style="width:7px;height:7px;border-radius:50%;background:var(--color-critical-mid);flex:none"></span>{{ loginError }}</div>
 </sc-if>
 
-<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">התחברות</button>
+<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">התחברות</button>
 
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">
 <a href="#" onClick="{{ goSignup }}" style="font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">אין לך חשבון? הרשמה</a>
@@ -258,7 +284,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <div style="display:flex;align-items:center;gap:9px;margin-top:13px;background:#e4efe9;border-radius:10px;padding:10px 12px;font:500 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#1a5740"><span style="width:7px;height:7px;border-radius:50%;background:#1a5740;flex:none"></span>{{ setupNote }}</div>
 </sc-if>
 
-<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">פתיחת חשבון המנהל</button>
+<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">פתיחת חשבון המנהל</button>
 
 <p style="margin-top:14px;font:400 12px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)">אחרי שהחשבון נפתח כדאי למחוק את סיסמת ההתקנה מהגדרות השרת. המסך הזה ממילא לא יופיע שוב.</p>
 </form>
@@ -277,7 +303,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <div style="display:flex;align-items:center;gap:9px;margin-top:13px;background:var(--color-critical-tint);border-radius:10px;padding:10px 12px;font:500 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-critical)"><span style="width:7px;height:7px;border-radius:50%;background:var(--color-critical-mid);flex:none"></span>{{ codeError }}</div>
 </sc-if>
 
-<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">כניסה</button>
+<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">כניסה</button>
 
 <p style="margin-top:14px;font:400 12.5px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)">אבד לכם הקוד? בקשו מהמורה קוד חדש — הקוד הישן מפסיק לעבוד באותו רגע.</p>
 <a href="#" onClick="{{ goLogin }}" style="display:inline-block;margin-top:12px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">אני מהצוות — כניסה עם סיסמה</a>
@@ -310,7 +336,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <div style="display:flex;align-items:flex-start;gap:9px;margin-top:13px;background:var(--color-positive-tint);border-radius:10px;padding:10px 12px;font:500 13px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-positive-ink)"><span style="width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--color-positive);flex:none"></span>{{ signupNote }}</div>
 </sc-if>
 
-<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">יצירת חשבון</button>
+<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">יצירת חשבון</button>
 <a href="#" onClick="{{ goLogin }}" style="display:block;margin-top:14px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">כבר יש לך חשבון? כניסה</a>
 </form>
 </sc-if>
@@ -328,7 +354,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <sc-if value="{{ hasForgotNote }}">
 <div style="display:flex;align-items:flex-start;gap:9px;margin-top:13px;background:var(--color-positive-tint);border-radius:10px;padding:10px 12px;font:500 13px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-positive-ink)"><span style="width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--color-positive);flex:none"></span>{{ forgotNote }}</div>
 </sc-if>
-<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">שליחת קישור</button>
+<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">שליחת קישור</button>
 <a href="#" onClick="{{ goLogin }}" style="display:block;margin-top:14px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">חזרה לכניסה</a>
 </form>
 </sc-if>
@@ -346,7 +372,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <sc-if value="{{ hasResetError }}">
 <div style="display:flex;align-items:center;gap:9px;margin-top:13px;background:var(--color-critical-tint);border-radius:10px;padding:10px 12px;font:500 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-critical)"><span style="width:7px;height:7px;border-radius:50%;background:var(--color-critical-mid);flex:none"></span>{{ resetError }}</div>
 </sc-if>
-<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">שמירת סיסמה חדשה</button>
+<button type="submit" style="width:100%;height:44px;margin-top:18px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">שמירת סיסמה חדשה</button>
 <a href="#" onClick="{{ goLogin }}" style="display:block;margin-top:14px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">חזרה לכניסה</a>
 </form>
 </sc-if>
@@ -371,50 +397,50 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 </div>
 
 <div style="display:flex;flex-direction:column;gap:3px">
-<a href="#" onClick="{{ go.dashboard }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.dashboard }};background:{{ navBg.dashboard }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.dashboard }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.dashboard }};background:{{ navBg.dashboard }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>לוח בקרה</a>
 <sc-if value="{{ can.students }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.students }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.students }};background:{{ navBg.students }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.students }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.students }};background:{{ navBg.students }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 19c0-2.6-.8-4.1-2-5"/></svg>תלמידים</a>
 </sc-if>
 <sc-if value="{{ can.notebooks }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.notebooks }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.notebooks }};background:{{ navBg.notebooks }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.notebooks }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.notebooks }};background:{{ navBg.notebooks }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h13v16H6z"/><path d="M6 8H3.5M6 12H3.5M6 16H3.5"/></svg>מחברות</a>
 </sc-if>
 <sc-if value="{{ can.groups }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.groups }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.groups }};background:{{ navBg.groups }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.groups }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.groups }};background:{{ navBg.groups }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M3 18c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/><path d="M13.5 18c0-2.6 1.6-4.2 4-4.2s3.5 1.6 3.5 4.2"/></svg>שיעורים קבוצתיים</a>
 </sc-if>
 <sc-if value="{{ can.materials }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.materials }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.materials }};background:{{ navBg.materials }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.materials }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.materials }};background:{{ navBg.materials }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2.5h10V19H3z"/><path d="M3 7V5h5l1.6 2"/></svg>חומרי לימוד</a>
 </sc-if>
 <sc-if value="{{ can.calendar }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.calendar }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.calendar }};background:{{ navBg.calendar }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.calendar }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.calendar }};background:{{ navBg.calendar }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z"/><path d="M4 10h16M9 4v3M15 4v3"/></svg>יומן שבועי</a>
 </sc-if>
 <sc-if value="{{ can.rooms }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.rooms }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.rooms }};background:{{ navBg.rooms }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.rooms }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.rooms }};background:{{ navBg.rooms }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5.5L12 3l8 2.5V20"/><path d="M4 20h16M9 20v-5h6v5"/></svg>כיתות ושיבוץ</a>
 </sc-if>
 <sc-if value="{{ can.planner }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.planner }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.planner }};background:{{ navBg.planner }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.planner }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.planner }};background:{{ navBg.planner }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.6 8 18 9.6 13.6 11.2 12 15.6 10.4 11.2 6 9.6 10.4 8z"/><path d="M18 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>בונה מערך שיעור</a>
 </sc-if>
 <sc-if value="{{ can.syllabus }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.syllabus }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.syllabus }};background:{{ navBg.syllabus }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.syllabus }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.syllabus }};background:{{ navBg.syllabus }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>בונה סילבוס</a>
 </sc-if>
 <sc-if value="{{ isTeacherRole }}">
 <sc-if value="{{ hasTraining }}">
-<a href="#" onClick="{{ goTraining }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navTraining.color }};background:{{ navTraining.bg }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ goTraining }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navTraining.color }};background:{{ navTraining.bg }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h11l-1 4 6 1-2 7H6"/></svg>ההכשרה שלי<sc-if value="{{ hasTrUnread }}"><span style="margin-inline-start:auto;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--color-accent);color:#fff;font:700 10.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">{{ trUnread }}</span></sc-if></a>
 </sc-if>
-<a href="#" onClick="{{ goHub }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navHub.color }};background:{{ navHub.bg }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ goHub }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navHub.color }};background:{{ navHub.bg }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>מרכז משאבים</a>
-<a href="#" onClick="{{ go.feedback }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.feedback }};background:{{ navBg.feedback }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.feedback }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.feedback }};background:{{ navBg.feedback }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4H4v12h4v4l4-4h8z"/><path d="M8 10h8M8 13h5"/></svg>פידבק שלי</a>
-<a href="#" onClick="{{ go.guides }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.guides }};background:{{ navBg.guides }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.guides }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.guides }};background:{{ navBg.guides }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5c0-1 .5-2 2-2h12c1.5 0 2 1 2 2v4"/><path d="M4 15c0 1 .5 2 2 2h12c1.5 0 2-1 2-2"/><path d="M6 9v6M12 9v6M18 9v6"/></svg>חומר הדרכה</a>
 </sc-if>
 <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
@@ -424,31 +450,31 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <span style="height:1px;flex:1;background:var(--color-neutral-800)"></span>
 </div>
 <sc-if value="{{ canManageTraining }}">
-<a href="#" onClick="{{ goTrainAdmin }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navTrainAdmin.color }};background:{{ navTrainAdmin.bg }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ goTrainAdmin }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navTrainAdmin.color }};background:{{ navTrainAdmin.bg }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 8l9 4 9-4zM7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5M21 8v6"/></svg>ניהול הכשרת מורים</a>
-<a href="#" onClick="{{ goHub }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navHub.color }};background:{{ navHub.bg }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ goHub }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navHub.color }};background:{{ navHub.bg }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>מרכז משאבים</a>
 </sc-if>
 <sc-if value="{{ showAdmitNav }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.admissions }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.admissions }};background:{{ navBg.admissions }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.admissions }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.admissions }};background:{{ navBg.admissions }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10"/><path d="M8.5 11 12 14.5 15.5 11"/><path d="M4.5 16v3.5h15V16"/></svg>קבלה ורישום</a>
 </sc-if>
-<a href="#" onClick="{{ go.tasks }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.tasks }};background:{{ navBg.tasks }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.tasks }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.tasks }};background:{{ navBg.tasks }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 12.5l2.2 2.2 4.8-5"/></svg>משימות למושיק<sc-if value="{{ hasOpenTasks }}"><span style="margin-inline-start:auto;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--color-critical);color:#fff;font:700 10.5px 'IBM Plex Sans Hebrew',Arial,sans-serif">{{ openTasksCount }}</span></sc-if></a>
-<a href="#" onClick="{{ go.teachers }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.teachers }};background:{{ navBg.teachers }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.teachers }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.teachers }};background:{{ navBg.teachers }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="2.6"/><path d="M6.5 18.5c1-2.4 3-3.4 5.5-3.4s4.5 1 5.5 3.4"/></svg>מורים</a>
 <sc-if value="{{ showStaffNav }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.develop }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.develop }};background:{{ navBg.develop }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.develop }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.develop }};background:{{ navBg.develop }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 8l9 4 9-4z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg>פיתוח מורים</a>
-<a href="#" onClick="{{ go.feedback }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.feedback }};background:{{ navBg.feedback }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.feedback }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.feedback }};background:{{ navBg.feedback }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4H4v12h4v4l4-4h8z"/><path d="M8 10h8M8 13h5"/></svg>פידבק מהמורים</a>
-<a href="#" onClick="{{ go.guides }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.guides }};background:{{ navBg.guides }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.guides }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.guides }};background:{{ navBg.guides }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5c0-1 .5-2 2-2h12c1.5 0 2 1 2 2v4"/><path d="M4 15c0 1 .5 2 2 2h12c1.5 0 2-1 2-2"/><path d="M6 9v6M12 9v6M18 9v6"/></svg>חומר הדרכה</a>
 </sc-if>
 <sc-if value="{{ showSystemNav }}" hint-placeholder-val="{{ true }}">
-<a href="#" onClick="{{ go.users }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.users }};background:{{ navBg.users }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.users }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.users }};background:{{ navBg.users }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.4c.6-1.4 1.8-2.1 3.2-2.1s2.6.7 3.2 2.1"/><path d="M15 10h3.5M15 13h3.5"/></svg>משתמשים והרשאות</a>
-<a href="#" onClick="{{ go.settings }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.settings }};background:{{ navBg.settings }}" style-hover="background:var(--color-neutral-900);color:#fff">
+<a href="#" onClick="{{ go.settings }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ navColor.settings }};background:{{ navBg.settings }}" style-hover="background:#26305a;color:#fff">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>הגדרות והרשאות</a>
 </sc-if>
 </div>
@@ -488,7 +514,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <div style="display:flex;gap:9px">
 <button onClick="{{ openMaterial }}" style="height:40px;padding:0 16px;display:inline-flex;align-items:center;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100);border-color:var(--color-neutral-400)">חומר חדש</button>
 <sc-if value="{{ canAddStudents }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ openAdd }}" style="height:40px;padding:0 17px;display:inline-flex;align-items:center;gap:7px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ תלמיד חדש</button>
+<button onClick="{{ openAdd }}" style="height:40px;padding:0 17px;display:inline-flex;align-items:center;gap:7px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ תלמיד חדש</button>
 </sc-if>
 </div>
 </div>
@@ -498,15 +524,12 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="font:400 13.5px/1.55 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700);max-width:88ch">{{ scopeNote }}</p>
 </div>
 
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:24px">
+<div class="ns-ledger" role="list" aria-label="מבט מהיר">
 <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
-<div style="background:var(--color-paper);border:1px solid var(--color-neutral-200);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04);display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;gap:7px">
-<span style="width:7px;height:7px;border-radius:50%;background:{{ k.fg }}"></span>
-<span style="font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">{{ k.label }}</span>
-</div>
-<div style="font:700 33px/1 'IBM Plex Sans Hebrew',Arial,sans-serif;letter-spacing:-0.03em;color:{{ k.fg }}">{{ k.n }}</div>
-<div style="font:400 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)">{{ k.sub }}</div>
+<div role="listitem" class="{{ k.cls }}">
+<span class="lbl">{{ k.label }}</span>
+<span class="num">{{ k.n }}</span>
+<span class="sub">{{ k.sub }}</span>
 </div>
 </sc-for>
 </div>
@@ -533,7 +556,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="margin-top:6px;font:400 13.5px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);max-width:74ch;text-wrap:pretty">{{ q.note }}</p>
 </div>
 <div style="display:flex;gap:6px;white-space:nowrap">
-<button onClick="{{ q.done }}" style="height:32px;padding:0 13px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:9px;cursor:pointer" style-hover="background:var(--color-positive)">סמן כטופל</button>
+<button onClick="{{ q.done }}" style="height:32px;padding:0 13px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:9px;cursor:pointer" style-hover="background:var(--color-positive)">סמן כטופל</button>
 <button onClick="{{ q.dismiss }}" style="height:32px;padding:0 11px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700);background:transparent;border:none;border-radius:9px;cursor:pointer" style-hover="background:var(--color-neutral-200);color:var(--color-text)">דחה</button>
 </div>
 </div>
@@ -631,7 +654,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <button onClick="{{ setCards }}" style="height:32px;padding:0 14px;border:none;border-radius:8px;cursor:pointer;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:{{ viewFg.cards }};background:{{ viewBg.cards }}">כרטיסים</button>
 </div>
 <sc-if value="{{ canAddStudents }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ openAdd }}" style="height:40px;padding:0 17px;display:inline-flex;align-items:center;gap:7px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ תלמיד חדש</button>
+<button onClick="{{ openAdd }}" style="height:40px;padding:0 17px;display:inline-flex;align-items:center;gap:7px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ תלמיד חדש</button>
 </sc-if>
 </div>
 </div>
@@ -740,7 +763,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 </div>
 </div>
 <div style="display:flex;gap:7px;flex-wrap:wrap">
-<button onClick="{{ openLesson }}" style="height:38px;padding:0 15px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ רשום שיעור</button>
+<button onClick="{{ openLesson }}" style="height:38px;padding:0 15px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ רשום שיעור</button>
 <button onClick="{{ openReport }}" style="height:38px;padding:0 14px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100);color:var(--color-text)">דוח התקדמות</button>
 <a href="{{ p.nbUrl }}" target="_blank" rel="noopener" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px" style-hover="background:var(--color-neutral-100);color:var(--color-text)">מחברת ↗</a>
 <a href="{{ p.hwUrl }}" target="_blank" rel="noopener" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px" style-hover="background:var(--color-neutral-100);color:var(--color-text)">שיעורי בית ↗</a>
@@ -842,7 +865,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <form onSubmit="{{ addHw }}" style="display:grid;grid-template-columns:minmax(0,1.6fr) 88px auto;gap:8px;margin-top:10px">
 <input name="title" placeholder="מטלה חדשה" style="height:36px;padding:0 10px;font:400 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:9px;outline:none;min-width:0" style-focus="border-color:var(--color-accent)" required>
 <input name="due" placeholder="עד" style="height:36px;padding:0 10px;font:400 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:9px;outline:none;min-width:0" style-focus="border-color:var(--color-accent)">
-<button type="submit" style="height:36px;padding:0 14px;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">הקצה</button>
+<button type="submit" style="height:36px;padding:0 14px;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">הקצה</button>
 </form>
 
 <h6 style="font:700 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700);margin-top:20px">חומרים לתלמיד</h6>
@@ -879,7 +902,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <form onSubmit="{{ postQa }}" style="display:flex;gap:8px;margin-top:10px">
 <input type="hidden" name="sid" value="{{ p.sid }}">
 <input name="text" placeholder="תשובה לתלמיד" style="flex:1;min-width:0;height:36px;padding:0 11px;font:400 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:9px;outline:none" style-focus="border-color:var(--color-accent)">
-<button type="submit" style="height:36px;padding:0 15px;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שלח</button>
+<button type="submit" style="height:36px;padding:0 15px;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שלח</button>
 </form>
 </div>
 
@@ -1016,7 +1039,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <h1 style="font-size:30px;line-height:1.1">חומרי לימוד</h1>
 <p style="margin-top:6px;font:400 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">{{ materialsCount }}</p>
 </div>
-<button onClick="{{ openMaterial }}" style="height:40px;padding:0 17px;display:inline-flex;align-items:center;gap:7px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ חומר חדש</button>
+<button onClick="{{ openMaterial }}" style="height:40px;padding:0 17px;display:inline-flex;align-items:center;gap:7px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">＋ חומר חדש</button>
 </div>
 
 <div style="background:var(--color-paper);border:1px solid var(--color-neutral-200);border-radius:14px;padding:12px;margin-top:18px;display:flex;gap:9px;flex-wrap:wrap;align-items:center;box-shadow:0 1px 2px rgba(16,24,40,.04)">
@@ -1089,7 +1112,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="margin-top:5px;font:400 13.5px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700);max-width:62ch">השיעורים של בית הספר ייכנסו ליומן הפרטי שלך כאירועים, עם קישור המפגש והמחברת. רק שיעורי בית הספר מסונכרנים — שאר האירועים ביומן שלך לא נקראים ולא נשמרים.</p>
 </div>
 </div>
-<button onClick="{{ connectCal }}" style="height:40px;padding:0 17px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">חבר יומן Google</button>
+<button onClick="{{ connectCal }}" style="height:40px;padding:0 17px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">חבר יומן Google</button>
 </div>
 </sc-if>
 
@@ -1268,7 +1291,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <h5 style="font-size:13.5px">הפרומפט המוכן</h5>
 <div style="display:flex;gap:6px">
 <button onClick="{{ resetGen }}" style="height:34px;padding:0 12px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700);background:transparent;border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-200);color:var(--color-text)">אפס</button>
-<button onClick="{{ copyPrompt }}" style="height:34px;padding:0 15px;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">העתק פרומפט</button>
+<button onClick="{{ copyPrompt }}" style="height:34px;padding:0 15px;font:600 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">העתק פרומפט</button>
 </div>
 </div>
 <p style="margin-top:5px;font:400 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)">מתעדכן בזמן אמת לפי מה שמילאת.</p>
@@ -1327,7 +1350,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <sc-for list="{{ sylTemplateOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.url }}">{{ o.label }}</option></sc-for>
 </select>
 </label>
-<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">צור סילבוס</button>
+<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">צור סילבוס</button>
 </form>
 </sc-if>
 
@@ -1358,7 +1381,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="margin-top:4px;font:400 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)">{{ selectedSyl.targetName }} · {{ selectedSyl.lang }} {{ selectedSyl.level }} · נבנה ע"י {{ selectedSyl.owner }}</p>
 </div>
 <div style="display:flex;gap:6px">
-<button onClick="{{ selectedSyl.copyAiPrompt }}" style="height:34px;padding:0 13px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">AI: הצע המשך</button>
+<button onClick="{{ selectedSyl.copyAiPrompt }}" style="height:34px;padding:0 13px;font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">AI: הצע המשך</button>
 <sc-if value="{{ selectedSyl.canEdit }}">
 <button onClick="{{ selectedSyl.remove }}" title="מחק סילבוס" style="width:34px;height:34px;font:400 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600);background:var(--color-neutral-100);border:none;border-radius:9px;cursor:pointer" style-hover="background:var(--color-critical-tint);color:var(--color-critical)">✕</button>
 </sc-if>
@@ -1612,7 +1635,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <label style="display:flex;flex-direction:column;gap:5px"><span style="font:600 12px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">קישור לקובץ בדרייב *</span>
 <input name="url" placeholder="https://drive.google.com/..." style="height:38px;padding:0 11px;font:400 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:9px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
 </label>
-<button type="submit" style="height:38px;padding:0 15px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">צרף</button>
+<button type="submit" style="height:38px;padding:0 15px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:9px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">צרף</button>
 </form>
 <p style="margin-top:10px;font:400 12px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-500)">גרירת קובץ מהמחשב תעבוד אחרי חיבור ל-Google Drive API. עד אז מעלים את הקובץ לתיקיית המורה בדרייב ומדביקים כאן את הקישור המשותף.</p>
 </div>
@@ -1743,7 +1766,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <select name="source" style="height:38px;padding:0 10px;font:400 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:9px;cursor:pointer"><sc-for list="{{ leadSources }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for></select>
 </div>
 <input name="goal" placeholder="מה המטרה שלו" style="height:38px;padding:0 11px;font:400 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:9px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
-<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">רשום פנייה</button>
+<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">רשום פנייה</button>
 </form>
 
 <div style="background:var(--color-paper);border:1px solid var(--color-neutral-200);border-radius:16px;padding:17px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)">
@@ -1817,7 +1840,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <label style="display:flex;flex-direction:column;gap:5px"><span style="font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">תפקיד</span>
 <select name="role" style="height:38px;padding:0 11px;font:400 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:9px;cursor:pointer"><sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o }}">{{ o }}</option></sc-for></select>
 </label>
-<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">צור חשבון</button>
+<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">צור חשבון</button>
 </form>
 
 <div style="background:var(--color-paper);border:1px solid var(--color-neutral-200);border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)">
@@ -1973,7 +1996,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <input name="name" placeholder="שם הכיתה — למשל: כיתה 2" style="height:40px;padding:0 12px;font:400 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:10px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
 <input name="capacity" type="number" min="0" placeholder="כמה מקומות (אפשר להשאיר ריק)" style="height:40px;padding:0 12px;font:400 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:10px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
 <input name="kit" placeholder="מה יש בחדר — מקרן, לוח, קומה" style="height:40px;padding:0 12px;font:400 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:10px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
-<button type="submit" style="height:42px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">הוספת כיתה</button>
+<button type="submit" style="height:42px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">הוספת כיתה</button>
 </form>
 </div>
 
@@ -1997,7 +2020,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <input name="from" placeholder="10:00" style="height:40px;padding:0 10px;font:400 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:10px;outline:none;direction:ltr;text-align:center" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
 <input name="to" placeholder="11:30" style="height:40px;padding:0 10px;font:400 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:10px;outline:none;direction:ltr;text-align:center" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
 </div>
-<button type="submit" style="height:42px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">שיבוץ</button>
+<button type="submit" style="height:42px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:11px;cursor:pointer" style-hover="background:var(--color-accent)">שיבוץ</button>
 </form>
 </div>
 
@@ -3009,7 +3032,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <label style="display:flex;flex-direction:column;gap:5px"><span style="font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">תיאור קצר</span>
 <textarea name="desc" placeholder="מה החומר הזה מכסה, למי הוא מתאים, איך להשתמש בו" style="min-height:80px;padding:9px 11px;font:400 13px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-text);background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:9px;outline:none;resize:vertical" style-focus="background:var(--color-paper);border-color:var(--color-accent)"></textarea>
 </label>
-<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">הוסף חומר</button>
+<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">הוסף חומר</button>
 </form>
 
 <div style="background:var(--color-paper);border:1px solid var(--color-neutral-200);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)">
@@ -3103,7 +3126,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <sc-if value="{{ fbIsMaterial }}"><span style="font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">מה קרה בשיעור</span></sc-if>
 <textarea name="text" placeholder="דוגמה: לסייקל רמה 2 אין תרגול האזנה עם דוברים ילידיים בקצב טבעי — הקבוצה מוכנה לזה והחומר הקיים קל מדי." style="min-height:104px;padding:10px 12px;font:400 13.5px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:10px;outline:none;resize:vertical" style-focus="background:var(--color-paper);border-color:var(--color-accent)"></textarea>
 </label>
-<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">שלח פידבק</button>
+<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">שלח פידבק</button>
 </form>
 
 <div style="display:flex;flex-direction:column;gap:14px">
@@ -3197,7 +3220,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <label style="display:flex;flex-direction:column;gap:5px"><span style="font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">פרטים</span>
 <textarea name="note" placeholder="פירוט קצר של מה שצריך" style="min-height:88px;padding:10px 12px;font:400 13.5px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-200);border-radius:10px;outline:none;resize:vertical" style-focus="background:var(--color-paper);border-color:var(--color-accent)"></textarea>
 </label>
-<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">{{ taskSubmitLabel }}</button>
+<button type="submit" style="height:40px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer" style-hover="background:var(--color-accent)">{{ taskSubmitLabel }}</button>
 </form>
 
 <div style="display:flex;flex-direction:column;gap:14px">
@@ -3369,7 +3392,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="margin-top:14px;font:400 12.5px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)">העלאת קבצים אמיתית לדרייב תדרוש חיבור ל־Google Drive API. בפרוטוטייפ מדביקים קישור משותף.</p>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
 <button type="button" onClick="{{ closeModal }}" style="height:40px;padding:0 16px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100)">ביטול</button>
-<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שמור תלמיד</button>
+<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שמור תלמיד</button>
 </div>
 </form>
 </div>
@@ -3390,7 +3413,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 </div>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
 <button type="button" onClick="{{ closeModal }}" style="height:40px;padding:0 16px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100)">ביטול</button>
-<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">הוסף לספרייה</button>
+<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">הוסף לספרייה</button>
 </div>
 </form>
 </div>
@@ -3557,7 +3580,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <a href="{{ h.url }}" target="_blank" rel="noopener" style="height:38px;padding:0 14px;display:inline-flex;align-items:center;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-accent-700);background:var(--color-accent-100);border-radius:10px;white-space:nowrap" style-hover="background:var(--color-accent);color:#fff">פתח את המטלה ↗</a>
 </sc-if>
 <sc-if value="{{ h.canSubmit }}">
-<button onClick="{{ h.submit }}" style="height:38px;padding:0 16px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-positive)">סמן כהוגש</button>
+<button onClick="{{ h.submit }}" style="height:38px;padding:0 16px;font:600 13.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-positive)">סמן כהוגש</button>
 </sc-if>
 </div>
 </div>
@@ -3589,7 +3612,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <form onSubmit="{{ postQa }}" style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
 <input type="hidden" name="sid" value="{{ stu.sid }}">
 <textarea name="text" placeholder="מה השאלה או הבקשה שלך?" style="width:100%;min-height:96px;padding:12px 14px;font:400 14.5px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-text);background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:13px;outline:none;resize:vertical" style-focus="background:var(--color-paper);border-color:var(--color-accent)"></textarea>
-<button type="submit" style="align-self:flex-start;height:44px;padding:0 20px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent)">שלח למורה</button>
+<button type="submit" style="align-self:flex-start;height:44px;padding:0 20px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent)">שלח למורה</button>
 </form>
 </div>
 </sc-if>
@@ -3615,7 +3638,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="margin-top:13px;font:400 12px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-500)">שיעור שהתקיים והיעדרות ללא ביטול מנכים שיעור מהחבילה; ביטול בהתראה מוקדמת לא. כשנשארים שני שיעורים או פחות — יוצאת התראה למשרד לחידוש החבילה.</p>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
 <button type="button" onClick="{{ closeModal }}" style="height:40px;padding:0 16px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100)">ביטול</button>
-<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שמור שיעור</button>
+<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שמור שיעור</button>
 </div>
 </form>
 </div>
@@ -3634,7 +3657,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <pre style="margin-top:16px;flex:1;overflow:auto;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:12px;padding:16px;font:400 13.5px/1.75 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-text);white-space:pre-wrap;text-align:right">{{ p.reportText }}</pre>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
 <button onClick="{{ closeModal }}" style="height:40px;padding:0 16px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100)">סגור</button>
-<button onClick="{{ copyReport }}" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">העתק דוח</button>
+<button onClick="{{ copyReport }}" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">העתק דוח</button>
 </div>
 </div>
 </div>
@@ -3651,7 +3674,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <p style="margin-top:10px;font:400 12px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-500)">הקישור נשמר על המשבצת הקבועה, כך שהוא זמין בכל שבוע. השארת השדה ריק מסירה אותו.</p>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
 <button type="button" onClick="{{ closeModal }}" style="height:40px;padding:0 16px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100)">ביטול</button>
-<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שמור קישור</button>
+<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שמור קישור</button>
 </div>
 </form>
 </div>
@@ -3665,7 +3688,7 @@ select.ob-input{padding-inline-end:28px;background-image:linear-gradient(45deg,t
 <label style="display:flex;flex-direction:column;gap:5px;margin-top:16px"><span style="font:600 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)">בחר תלמיד</span><select name="student" style="height:38px;padding:0 12px;font:400 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:9px"><sc-for list="{{ studentNames }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
 <button type="button" onClick="{{ closeModal }}" style="height:40px;padding:0 16px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-100)">ביטול</button>
-<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שייך</button>
+<button type="submit" style="height:40px;padding:0 18px;font:600 14px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:10px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-accent)">שייך</button>
 </div>
 </form>
 </div>
@@ -6722,6 +6745,7 @@ class Component extends DCLogic {
       { n: String(debtors.length), label: 'תשלומים פתוחים', sub: 'חוב או ממתין לתשלום', fg: '#a5231f' },
       { n: String(this.notifs().filter(n => n.status === 'חדש').length), label: 'שינויי רמה לטיפול', sub: 'המשרד צריך לדבר עם התלמיד', fg: '#a8281f' }
     ];
+    kpis.forEach((k, i) => { k.cls = (i > 1 && Number(k.n) > 0) ? 'hot' : ''; });
     const lessonsWord = (n) => n === 1 ? 'שיעור אחד' : n + ' שיעורים';
     const money = (a) => a.indexOf('תשלום') > -1 || a.indexOf('חבילה') > -1 || a.indexOf('חוב') > -1;
     const alerts = [];
@@ -6958,8 +6982,8 @@ class Component extends DCLogic {
         groups: this.view('groups'), guides: this.view('guides'), planner: this.view('planner'),
         users: this.view('users'), admissions: this.view('admissions'), tasks: this.view('tasks')
       },
-      navColor: navKeys.reduce((o, k) => { o[k] = isOn(k) ? '#ffffff' : '#9b9797'; return o; }, {}),
-      navBg: navKeys.reduce((o, k) => { o[k] = isOn(k) ? '#2d2b2b' : 'transparent'; return o; }, {}),
+      navColor: navKeys.reduce((o, k) => { o[k] = isOn(k) ? '#ffffff' : '#aab3cc'; return o; }, {}),
+      navBg: navKeys.reduce((o, k) => { o[k] = isOn(k) ? '#2f3a66' : 'transparent'; return o; }, {}),
 
       isDashboard: view === 'dashboard', isStudents: view === 'students', isProfile: view === 'profile',
       isNotebooks: view === 'notebooks', isMaterials: view === 'materials',

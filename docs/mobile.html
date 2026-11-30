@@ -2269,6 +2269,32 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   ::selection { background: #D6E4FF; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ── New School identity layer ────────────────────────────────────────────
+   Same language as the notebook app (/app/): ballpoint blue for what you can
+   act on, the red margin line of an exercise book, numbers that do not jump. */
+html{-webkit-text-size-adjust:100%}
+body{-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+button{transition-property:transform,background-color,color,box-shadow;transition-duration:.15s;transition-timing-function:ease}
+button:active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active:not(:disabled){transform:none}}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:2px;border-radius:6px}
+/* the exercise-book margin along the working page */
+.ns-main{position:relative}
+@media (min-width:900px){.ns-main::before{content:"";position:absolute;inset-block:0;inset-inline-start:14px;border-inline-start:1.5px solid var(--color-accent-2);opacity:.6;pointer-events:none}}
+/* the rail: an ink-blue cover with a lighter active tab */
+.ns-rail{box-shadow:inset 1px 0 0 rgba(255,255,255,.04)}
+.ns-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:24px;background:var(--color-paper);border-radius:14px;box-shadow:0 0 0 1px rgba(27,35,64,.06),0 1px 2px rgba(27,35,64,.04),0 8px 20px -14px rgba(27,35,64,.25);overflow:hidden}
+.ns-ledger>div{padding:16px 18px 15px;display:flex;flex-direction:column;gap:6px;position:relative}
+.ns-ledger>div+div::before{content:"";position:absolute;inset-block:14px;inset-inline-start:0;border-inline-start:1px solid var(--color-neutral-200)}
+.ns-ledger .lbl{font:500 13px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-700)}
+.ns-ledger .num{font:600 30px/1 'IBM Plex Sans Hebrew',Arial,sans-serif;letter-spacing:-.02em;color:var(--color-text)}
+.ns-ledger .sub{font:400 12.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-600)}
+.ns-ledger .hot .num{color:var(--color-accent-2)}
+.ns-ledger .hot::after{content:"";position:absolute;inset-inline:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--color-accent-2)}
+@media (max-width:640px){.ns-ledger>div+div::before{inset-block:0;inset-inline:14px;border-inline-start:0;border-top:1px solid var(--color-neutral-200);height:0}}
 </style>
 </helmet>
 
@@ -2375,7 +2401,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 <a href="{{ l.link }}" target="_blank" rel="noopener" style="flex:1;height:46px;display:inline-flex;align-items:center;justify-content:center;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border-radius:12px" style-hover="background:var(--color-accent-700);color:#fff">הצטרף לזום</a>
 </sc-if>
 <a href="{{ l.nbUrl }}" target="_blank" rel="noopener" style="flex:1;height:46px;display:inline-flex;align-items:center;justify-content:center;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-neutral-200);border-radius:12px" style-hover="background:var(--color-neutral-200);color:var(--color-text)">מחברת</a>
-<button onClick="{{ l.act }}" style="flex:1;height:46px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent)">{{ l.actLabel }}</button>
+<button onClick="{{ l.act }}" style="flex:1;height:46px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent)">{{ l.actLabel }}</button>
 </div>
 </div>
 </sc-for>
@@ -2470,7 +2496,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 </sc-if>
 
 <textarea name="text" placeholder="{{ fbPlaceholder }}" style="width:100%;min-height:120px;padding:12px 13px;font:400 15px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:13px;outline:none;resize:vertical" style-focus="border-color:var(--color-accent)"></textarea>
-<button type="submit" style="height:52px;font:600 16px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:13px;cursor:pointer" style-hover="background:var(--color-accent)">שלח</button>
+<button type="submit" style="height:52px;font:600 16px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:13px;cursor:pointer" style-hover="background:var(--color-accent)">שלח</button>
 </form>
 
 <h5 style="font-size:13.5px;margin-top:24px">מה שלחתי</h5>
@@ -2500,7 +2526,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 <option value="דחוף">דחוף</option>
 </select>
 <textarea name="note" placeholder="פרטים" style="min-height:72px;padding:10px 13px;font:400 14px/1.55 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:11px;outline:none;resize:vertical" style-focus="background:var(--color-paper);border-color:var(--color-accent)"></textarea>
-<button type="submit" style="height:46px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent)">שלח משימה</button>
+<button type="submit" style="height:46px;font:600 14.5px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent)">שלח משימה</button>
 </form>
 
 <div style="margin-top:14px;display:flex;align-items:baseline;justify-content:space-between">
@@ -2607,7 +2633,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 </div>
 
 <div style="display:flex;gap:8px">
-<button onClick="{{ openLesson }}" style="flex:1;height:50px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:13px;cursor:pointer" style-hover="background:var(--color-accent)">רשום שיעור</button>
+<button onClick="{{ openLesson }}" style="flex:1;height:50px;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:13px;cursor:pointer" style-hover="background:var(--color-accent)">רשום שיעור</button>
 <a href="{{ sel.nbUrl }}" target="_blank" rel="noopener" style="flex:1;height:50px;display:inline-flex;align-items:center;justify-content:center;font:600 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-800);background:var(--color-paper);border:1px solid var(--color-neutral-300);border-radius:13px" style-hover="background:var(--color-neutral-100);color:var(--color-text)">מחברת ↗</a>
 </div>
 
@@ -2672,7 +2698,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 <textarea name="covered" placeholder="מה כוסה בשיעור" style="width:100%;min-height:88px;padding:11px 13px;font:400 15px/1.6 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:12px;outline:none;resize:vertical" style-focus="background:var(--color-paper);border-color:var(--color-accent)"></textarea>
 <input name="stopped" placeholder="איפה נעצרנו" style="width:100%;height:48px;padding:0 13px;font:400 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:12px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
 <input name="hw" placeholder="שיעורי בית" style="width:100%;height:48px;padding:0 13px;font:400 15px 'IBM Plex Sans Hebrew',Arial,sans-serif;background:var(--color-neutral-100);border:1px solid var(--color-neutral-300);border-radius:12px;outline:none" style-focus="background:var(--color-paper);border-color:var(--color-accent)">
-<button type="submit" style="height:52px;font:600 16px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-neutral-900);border:none;border-radius:13px;cursor:pointer" style-hover="background:var(--color-accent)">שמור שיעור</button>
+<button type="submit" style="height:52px;font:600 16px 'IBM Plex Sans Hebrew',Arial,sans-serif;color:#fff;background:var(--color-accent);border:none;border-radius:13px;cursor:pointer" style-hover="background:var(--color-accent)">שמור שיעור</button>
 <p style="font:400 11.5px/1.5 'IBM Plex Sans Hebrew',Arial,sans-serif;color:var(--color-neutral-500)">שיעור שהתקיים או היעדרות ללא ביטול מנכים שיעור מהחבילה. בשני שיעורים או פחות יוצאת התראה למשרד.</p>
 </form>
 </div>
