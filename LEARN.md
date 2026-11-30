@@ -37,6 +37,12 @@ node scripts/import-notebook.mjs "<notebook>.docx" --language es --level es-1 \
 - Read the report: units, writing slots, unclassified sections (should be 0), suspects (become open flags).
 - The import is a **draft**. Preview it in admin › מחברות, then publish. Cycles open only from published notebooks.
 
+## Deploying
+
+Cloudflare Workers Builds is connected to this repository: every merge to `main`
+builds (`npm run build`) and deploys (`npx wrangler deploy`) the `projectnewschool`
+Worker. The D1 binding is the `teacher-room` database in `wrangler.toml`.
+
 ## Production steps (owner)
 
 ```bash
