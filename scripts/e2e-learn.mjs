@@ -3,6 +3,7 @@
    is synthetic: real course content never enters the repository. */
 
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 
 const fixture = (name) => JSON.parse(readFileSync(new URL('../tests/fixtures/' + name, import.meta.url), 'utf8'));
 
@@ -142,5 +143,73 @@ export async function learnSuite({ call, ok, admin, student }) {
   ok('a student can be removed from a cycle', r.body.ok);
   await call(L + '/cycles/' + cycleId + '/students', { method: 'POST', cookie: ped.cookie, body: { userIds: [s2] } });
 
-  return { mk, ped, teach, teach2, levelId, tplId, small, cycleId, corpId: corp.body.cycle.id, sA, sB, s1, s2, codes, studentId: me.body.user.id };
+  console.log('\nLearn · attendance and the live notebook');
+  /* The auth suite above deliberately throttles code entry shut; reopen it. */
+  const reset = spawnSync('npx', ['wrangler', 'd1', 'execute', 'teacher-room', '--local', '--command', 'DELETE FROM code_attempts'], { encoding: 'utf8' });
+  ok('code throttle reset for this suite', reset.status === 0, (reset.stderr || '').slice(0, 200));
+  const signIn = async (code) => (await call('/api/staff/auth/code', { method: 'POST', body: { code } })).cookie;
+  const c1 = await signIn(codes[0]), c2 = await signIn(codes[1]);
+  ok('the new students can sign in with their codes', !!c1 && !!c2);
+  const other = (await call(L + '/cycles/' + corp.body.cycle.id + '/students', { method: 'POST', cookie: ped.cookie, body: { newNames: ['זר מקבוצה אחרת'] } })).body.created[0];
+  const cOther = await signIn(other.code);
+  const att = (sid, marks, cookie = teach.cookie) => call(L + '/sessions/' + sid + '/attendance', { method: 'PUT', cookie, body: { marks } });
+  r = await att(sA.id, [{ userId: s1, present: true }, { userId: s2, present: false }, { userId: me.body.user.id, present: true }]);
+  ok('the teacher marks attendance', r.body.ok && r.body.sheet.filter(x => x.present).length === 2, JSON.stringify(r.body).slice(0, 200));
+  ok('a student outside the cycle cannot be marked', (await att(sA.id, [{ userId: other.id, present: true }])).status === 422);
+  ok('another teacher cannot mark attendance', (await att(sA.id, [{ userId: s1, present: true }], teach2.cookie)).status === 403);
+  r = await call(L + '/sessions/' + sA.id + '/attendance', { cookie: teach.cookie });
+  ok('the sheet lists every student', r.body.ok && r.body.sheet.length === 3);
+
+  const put = (sid, entries, cookie = teach.cookie) => call(L + '/sessions/' + sid + '/entries', { method: 'PUT', cookie, body: { entries } });
+  r = await put(sA.id, [
+    { blockId: 'u01-s02-b01', slotId: 's1', value: 'Me llamo Dana', rev: 0 },
+    { blockId: 'u01-s03-notes', slotId: 'class', value: 'Trabajamos en parejas', rev: 0 },
+    { blockId: 'u01-s03-notes', slotId: 'private', value: 'דנה צריכה עזרה עם ser/estar', rev: 0 },
+    { blockId: 'u01-s08-notes', slotId: 'class', value: 'תשובות שנבדקו', rev: 0 }
+  ]);
+  ok('the teacher writes in the notebook', r.body.ok && r.body.saved.length === 4 && r.body.saved[0].rev === 1, JSON.stringify(r.body).slice(0, 300));
+  r = await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's1', value: 'Me llamo Ana', rev: 0 }], ped.cookie);
+  ok('a stale save is not written and returns the current value', r.status === 409 && r.body.conflicts[0].value === 'Me llamo Dana' && r.body.conflicts[0].rev === 1);
+  r = await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's1', value: 'Me llamo Dana Cohen', rev: 1 }, { blockId: 'u01-s02-b01', slotId: 's2', value: 'x', rev: 5 }], ped.cookie);
+  ok('a mixed batch saves what it can and reports the rest', r.status === 200 && r.body.saved.length === 1 && r.body.conflicts.length === 1);
+  ok('an unknown field is refused', (await put(sA.id, [{ blockId: 'u01-s02-b99', slotId: 's1', value: 'x', rev: 0 }])).status === 422);
+  ok('a field from another unit is refused', (await put(sA.id, [{ blockId: 'u02-s01-b01', slotId: 's1', value: 'x', rev: 0 }])).status === 422);
+  ok('an over-long value is refused', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's2', value: 'x'.repeat(4001), rev: 0 }])).status === 422);
+  ok('another teacher cannot write', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's2', value: 'x', rev: 0 }], teach2.cookie)).status === 403);
+  ok('a student cannot write', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's2', value: 'x', rev: 0 }], c1)).status === 403);
+
+  const nb = (sid, cookie) => call(L + '/sessions/' + sid + '/notebook', { cookie });
+  ok('a student cannot open a lesson that has not been held', (await nb(sA.id, c1)).status === 403);
+  await call(L + '/sessions/' + sA.id, { method: 'PATCH', cookie: teach.cookie, body: { status: 'held' } });
+  r = await nb(sA.id, teach.cookie);
+  ok('the teacher sees the whole unit and every entry', r.body.ok && r.body.canWrite === true && r.body.entries.length === 4 &&
+    JSON.stringify(r.body.unit).includes('u01-s03-b03'));
+  ok('the notebook carries the language direction', r.body.cycle.language.code === 'es' && r.body.cycle.language.dir === 'ltr');
+  r = await nb(sA.id, c1);
+  const sj = JSON.stringify(r.body);
+  ok('a student who attended opens the lesson', r.body.ok && r.body.canWrite === false && r.body.unit.id === 'u01');
+  ok('and sees the class\'s answers and class notes', r.body.entries.map(e => e.value).sort().join('|') === 'Me llamo Dana Cohen|Trabajamos en parejas', JSON.stringify(r.body.entries));
+  ok('but no private note, teacher box or answers section', !sj.includes('ser/estar') && !sj.includes('u01-s03-b03') && !sj.includes('תשובות שנבדקו') && !sj.includes('"answers"'));
+  ok('a student who was absent cannot open it', (await nb(sA.id, c2)).status === 403);
+  ok('a student of another group cannot open it', (await nb(sA.id, cOther)).status === 403);
+  ok('signed out → 401', (await nb(sA.id)).status === 401);
+
+  r = await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: ped.cookie, body: { teacherId: teach2.id } });
+  ok('a substitute is set for one session', r.body.ok && r.body.session.teacherId === teach2.id);
+  ok('the substitute writes in that session', (await put(sB.id, [{ blockId: 'u02-s01-b01', slotId: 's1', value: 'Vivo con mi familia', rev: 0 }], teach2.cookie)).body.ok === true);
+  ok('but not in another one', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's3', value: 'x', rev: 0 }], teach2.cookie)).status === 403);
+  ok('the substitute now sees the cycle in their list', (await call(L + '/cycles', { cookie: teach2.cookie })).body.cycles.length === 1);
+  r = await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: ped.cookie, body: { unitId: null } });
+  ok('a session without a unit opens with no unit', (await nb(sB.id, teach.cookie)).body.unit === null);
+  ok('and refuses writing', (await put(sB.id, [{ blockId: 'u02-s01-b01', slotId: 's1', value: 'x', rev: 1 }])).status === 422);
+  await call(L + '/sessions/' + sB.id, { method: 'PATCH', cookie: ped.cookie, body: { unitId: 'u02' } });
+
+  await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'archived' } });
+  ok('an archived notebook is read-only', (await put(sA.id, [{ blockId: 'u01-s02-b01', slotId: 's2', value: 'x', rev: 0 }])).status === 403);
+  r = await nb(sA.id, c1);
+  ok('and stays readable for the students who were there', r.body.ok === true && r.body.cycle.status === 'archived');
+  ok('the teacher sees it as read-only', (await nb(sA.id, teach.cookie)).body.canWrite === false);
+  await call(L + '/cycles/' + cycleId, { method: 'PATCH', cookie: ped.cookie, body: { status: 'running' } });
+
+  return { mk, ped, teach, teach2, levelId, tplId, small, cycleId, corpId: corp.body.cycle.id, sA, sB, s1, s2, c1, c2, cOther, studentId: me.body.user.id };
 }

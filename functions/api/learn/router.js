@@ -5,6 +5,7 @@ import { json } from '../../_shared.js';
 import { requireSignedIn, bad, checkOrigin } from '../../_learn.js';
 import * as T from './templates.js';
 import * as C from './cycles.js';
+import * as S from './sessions.js';
 
 export const PREFIX = '/api/learn';
 const ID = '([A-Za-z0-9_-]{1,64})';
@@ -49,7 +50,11 @@ const ROUTES = [
   ['POST', new RegExp('^/cycles/' + ID + '/students$'), C.addStudents],
   ['DELETE', new RegExp('^/cycles/' + ID + '/students/' + ID + '$'), C.removeStudent],
   ['POST', new RegExp('^/cycles/' + ID + '/sessions$'), C.addSession],
-  ['PATCH', new RegExp('^/sessions/' + ID + '$'), C.updateSession]
+  ['PATCH', new RegExp('^/sessions/' + ID + '$'), C.updateSession],
+  ['GET', new RegExp('^/sessions/' + ID + '/notebook$'), S.getNotebook],
+  ['PUT', new RegExp('^/sessions/' + ID + '/entries$'), S.putEntries],
+  ['GET', new RegExp('^/sessions/' + ID + '/attendance$'), S.getAttendance],
+  ['PUT', new RegExp('^/sessions/' + ID + '/attendance$'), S.putAttendance]
 ];
 
 export function addRoutes(list) { ROUTES.push(...list); }
