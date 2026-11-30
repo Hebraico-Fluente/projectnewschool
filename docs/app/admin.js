@@ -2,7 +2,7 @@
    levels, feedback. Every action goes through the learn API, which checks
    the role again. */
 import { api } from './api.js';
-import { h, fmtDate, alertBox } from './dom.js';
+import { h, fmtDate, alertBox, metaLine } from './dom.js';
 import { renderNotebook } from './notebook.js';
 
 const MANAGERS = ['אדמין', 'מנהל פדגוגי'];
@@ -44,16 +44,16 @@ async function overview(body) {
   if (!r.ok) return body.append(alertBox(r.body.error || 'לא ניתן לטעון.'));
   const { cycles, totals } = r.body;
   body.append(h('h1', { text: 'סקירה' }),
-    h('div', { class: 'cards' },
-      h('div', { class: 'card' }, h('p', { class: 'big-number', text: String(totals.running) }), h('p', { text: 'סייקלים וקורסים פעילים' })),
-      h('div', { class: 'card' }, h('p', { class: 'big-number', text: String(totals.held) }), h('p', { text: 'מפגשים שהתקיימו' })),
-      h('div', { class: 'card' }, h('p', { class: 'big-number', text: String(totals.students) }), h('p', { text: 'שיבוצי תלמידים' })),
-      h('div', { class: 'card' }, h('p', { class: 'big-number', text: String(totals.openFlags) }), h('p', {}, h('a', { href: '#/admin/templates', text: 'בעיות פתוחות בחומר' })))),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', { text: String(totals.running) }), h('span', { text: 'סייקלים וקורסים פעילים' })),
+      h('div', { class: 'stat' }, h('b', { text: String(totals.held) }), h('span', { text: 'מפגשים שהתקיימו' })),
+      h('div', { class: 'stat' }, h('b', { text: String(totals.students) }), h('span', { text: 'שיבוצי תלמידים' })),
+      h('div', { class: 'stat' }, h('b', { text: String(totals.openFlags) }), h('a', { href: '#/admin/templates', text: 'בעיות פתוחות בחומר' }))),
     h('h2', { class: 'section-title', text: 'סייקלים שלא בארכיון' }),
     cycles.length ? h('div', { class: 'table-wrap' }, h('table', {},
       h('thead', {}, h('tr', {}, ['סייקל', 'מורה', 'מפגשים שהתקיימו', 'נוכחות', 'משוב אחרון', 'בעיות בחומר'].map(t => h('th', { scope: 'col', text: t })))),
       h('tbody', {}, cycles.map(c => h('tr', {},
-        h('td', {}, h('a', { href: '#/admin/cycles/' + c.id, dir: 'auto', text: c.title }), ' ', h('span', { class: 'tag', text: KIND[c.kind] + ' · ' + STATUS[c.status] })),
+        h('td', {}, h('a', { href: '#/admin/cycles/' + c.id, dir: 'auto', text: c.title }), ' ', h('span', { class: 'tag', text: STATUS[c.status] }), c.kind !== 'cycle' ? h('span', { class: 'tag', text: KIND[c.kind] }) : null),
         h('td', { text: c.teacher }), h('td', { text: c.held + ' / ' + c.planned }),
         h('td', { text: c.attendancePct == null ? '—' : c.attendancePct + '%' }),
         h('td', { text: c.lastFeedbackAt ? new Date(c.lastFeedbackAt).toLocaleDateString('he-IL') : '—' }),
@@ -72,7 +72,7 @@ async function cyclesList(body, tab) {
     h('nav', { class: 'tabs', 'aria-label': 'סוג' }, tabs.map(([t, label]) => h('a', { href: '#/admin/cycles' + (t ? '?tab=' + t : ''), 'aria-current': t === tab ? 'page' : null, text: label }))),
     list.length ? h('ul', { class: 'rows' }, list.map(c => h('li', {},
       h('a', { href: '#/admin/cycles/' + c.id, dir: 'auto', text: c.title }),
-      h('span', { class: 'meta-line', text: [KIND[c.kind], STATUS[c.status], c.teacherName, c.startDate && fmtDate(c.startDate)].filter(Boolean).join(' · ') }))))
+      metaLine([KIND[c.kind], STATUS[c.status], c.teacherName, c.startDate && fmtDate(c.startDate)]))))
       : h('p', { class: 'empty', text: 'אין כאן כלום עדיין.' }));
 }
 
@@ -112,7 +112,7 @@ async function cyclePage(body, id, flash = '') {
     const x = await api('/api/learn/cycles/' + c.id, { method: 'PATCH', body: { status: s } });
     if (!x.ok) { st.textContent = x.body.error || 'לא נשמר'; return; }
     body.replaceChildren();
-    cyclePage(body, id, 'נשמר · ' + STATUS[s]);
+    cyclePage(body, id, 'נשמר. מצב הסייקל: ' + STATUS[s]);
   };
   const names = h('textarea', { rows: 4, dir: 'auto' });
   const codes = h('div');
@@ -135,7 +135,7 @@ async function cyclePage(body, id, flash = '') {
   const sessForm = h('form', { class: 'toolbar' }, field('תאריך מפגש חדש', date), h('button', { type: 'submit', class: 'btn secondary', text: 'הוספת מפגש' }));
   const sessList = h('ol', { class: 'rows' }, c.sessions.map(sessRow));
   function sessRow(s) {
-    return h('li', { 'data-session-row': s.id }, h('span', {}, 'מפגש ' + s.n + ' · ' + (fmtDate(s.date) || 'בלי תאריך') + (s.unitTitle ? ' · ' + s.unitTitle : '')),
+    return h('li', { 'data-session-row': s.id }, h('span', {}, h('b', { text: 'מפגש ' + s.n }), ' ', h('span', { text: fmtDate(s.date) || 'בלי תאריך' }), s.unitTitle ? h('span', { dir: 'auto', text: ', ' + s.unitTitle }) : null),
       h('span', { class: 'meta-line' }, STATUS[s.status] + (s.unitId ? ' · ' : ''), s.unitId ? h('a', { href: '#/session/' + s.id, text: 'מחברת' }) : null));
   }
   sessForm.addEventListener('submit', async (e) => {
@@ -148,7 +148,7 @@ async function cyclePage(body, id, flash = '') {
   body.append(
     h('p', { class: 'crumbs' }, h('a', { href: '#/admin/cycles', text: 'כל הסייקלים' })),
     h('h1', { dir: 'auto', text: c.title }),
-    h('p', { class: 'meta-line', text: [KIND[c.kind], STATUS[c.status], c.teacherName, c.client, c.startDate && fmtDate(c.startDate) + '–' + fmtDate(c.endDate)].filter(Boolean).join(' · ') }),
+    metaLine([KIND[c.kind], STATUS[c.status], c.teacherName, c.client, c.startDate && fmtDate(c.startDate) + '–' + fmtDate(c.endDate)]),
     h('div', { class: 'toolbar' },
       c.status === 'planned' ? h('button', { type: 'button', class: 'btn', text: 'הפעלת הסייקל', onclick: () => setStatus('running') }) : null,
       c.status !== 'archived' ? h('button', { type: 'button', class: 'btn secondary', text: 'העברה לארכיון', onclick: () => setStatus('archived') })
@@ -168,8 +168,8 @@ async function templatesList(body) {
     h('p', { class: 'meta-line', text: 'ייבוא מחברת חדשה נעשה עם scripts/import-notebook.mjs (ראו LEARN.md). כאן בודקים, מפרסמים ומטפלים בבעיות.' }),
     r.body.templates.length ? h('ul', { class: 'rows' }, r.body.templates.map(t => h('li', { 'data-template-id': t.id },
       h('a', { href: '#/admin/templates/' + t.id, dir: 'auto', text: t.title }),
-      h('span', { class: 'meta-line', text: [t.languageCode, 'גרסה ' + t.rev, t.everPublished ? 'פורסמה גרסה ' + t.publishedRev : 'לא פורסם', t.dirty && t.everPublished ? 'יש שינויים שלא פורסמו' : '',
-        open.filter(x => x.templateId === t.id).length + ' בעיות פתוחות'].filter(Boolean).join(' · ') }))))
+      metaLine([t.languageCode, 'גרסה ' + t.rev, t.everPublished ? 'פורסמה גרסה ' + t.publishedRev : 'לא פורסם', t.dirty && t.everPublished ? 'יש שינויים שלא פורסמו' : '',
+        open.filter(x => x.templateId === t.id).length + ' בעיות פתוחות']))))
       : h('p', { class: 'empty', text: 'עוד לא יובאו מחברות.' }));
 }
 
@@ -180,7 +180,7 @@ async function templatePage(body, id) {
   const lang = (lg.body.languages || []).find(l => l.code === t.languageCode) || { code: t.languageCode, dir: 'ltr' };
   const st = status();
   const units = t.draft.units || [];
-  const unitSel = select(units.map(u => [u.id, u.n + ' · ' + u.title]), units[0] && units[0].id);
+  const unitSel = select(units.map(u => [u.id, u.n + '. ' + u.title]), units[0] && units[0].id);
   const preview = h('div');
   const show = () => { const u = units.find(x => x.id === unitSel.value); if (u) renderNotebook(preview, { unit: u, entries: [], canWrite: false, language: { code: lang.code, dir: lang.dir } }); };
   unitSel.addEventListener('change', show);
@@ -197,7 +197,7 @@ async function templatePage(body, id) {
   }));
   body.append(h('p', { class: 'crumbs' }, h('a', { href: '#/admin/templates', text: 'כל המחברות' })),
     h('h1', { dir: 'auto', text: t.title }),
-    h('p', { class: 'meta-line', text: ['גרסה ' + t.rev, t.everPublished ? 'פורסמה גרסה ' + t.publishedRev : 'לא פורסם', t.source.drive_id ? 'מקור: Drive ' + t.source.drive_id : ''].filter(Boolean).join(' · ') }),
+    metaLine(['גרסה ' + t.rev, t.everPublished ? 'פורסמה גרסה ' + t.publishedRev : 'לא פורסם', t.source.drive_id ? 'מקור: Drive ' + t.source.drive_id : '']),
     h('div', { class: 'toolbar' }, pub), st,
     h('section', { class: 'card', 'aria-labelledby': 'fl-h' }, h('h2', { id: 'fl-h', text: 'בעיות בחומר (' + flags.filter(f => f.status === 'open').length + ' פתוחות)' }), flags.length ? flagList : h('p', { class: 'empty', text: 'אין דיווחים.' })),
     h('h2', { class: 'section-title', text: 'תצוגה מקדימה (כפי שהמורה רואה)' }), field('יחידה', unitSel), preview);
@@ -208,7 +208,7 @@ async function levelsPage(body) {
   const [lv, lg] = await Promise.all([api('/api/learn/levels'), api('/api/learn/languages')]);
   if (!lv.ok) return body.append(alertBox(lv.body.error || 'לא ניתן לטעון.'));
   const names = new Map(lg.body.languages.map(l => [l.code, l.nameHe]));
-  const list = h('ul', { class: 'rows' }, lv.body.levels.map(l => h('li', {}, h('span', { dir: 'auto', text: l.title }), h('span', { class: 'meta-line', text: names.get(l.languageCode) + ' · ' + l.slug + (l.cefr ? ' · ' + l.cefr : '') }))));
+  const list = h('ul', { class: 'rows' }, lv.body.levels.map(l => h('li', {}, h('span', { dir: 'auto', text: l.title }), metaLine([names.get(l.languageCode), l.slug, l.cefr]))));
   const lang = select(lg.body.languages.map(l => [l.code, l.nameHe]), 'es');
   const slug = h('input', { type: 'text', pattern: '[a-z0-9-]+', dir: 'ltr', placeholder: 'es-1' });
   const title = h('input', { type: 'text', dir: 'auto' }), cefr = h('input', { type: 'text', dir: 'ltr', placeholder: 'A1' });
@@ -218,7 +218,7 @@ async function levelsPage(body) {
     e.preventDefault();
     const x = await api('/api/learn/levels', { method: 'POST', body: { languageCode: lang.value, slug: slug.value, title: title.value, cefr: cefr.value } });
     st.textContent = x.ok ? 'הרמה נוצרה' : (x.body.error || 'לא נוצרה');
-    if (x.ok) { list.append(h('li', {}, h('span', { text: x.body.level.title }), h('span', { class: 'meta-line', text: names.get(x.body.level.languageCode) + ' · ' + x.body.level.slug }))); form.reset(); }
+    if (x.ok) { list.append(h('li', {}, h('span', { text: x.body.level.title }), metaLine([names.get(x.body.level.languageCode), x.body.level.slug]))); form.reset(); }
   });
   body.append(h('h1', { text: 'שפות ורמות' }), list.children.length ? list : h('p', { class: 'empty', text: 'עוד אין רמות.' }), h('h2', { class: 'section-title', text: 'רמה חדשה' }), form);
   if (!list.isConnected) body.insertBefore(list, body.querySelector('.section-title'));
@@ -229,7 +229,7 @@ async function feedbackPage(body) {
   if (!r.ok) return body.append(alertBox(r.body.error || 'לא ניתן לטעון.'));
   body.append(h('h1', { text: 'משובים ממורים' }),
     r.body.feedback.length ? h('ul', { class: 'cards', role: 'list' }, r.body.feedback.map(f => h('li', { class: 'card' },
-      h('p', { class: 'meta-line' }, h('a', { href: '#/admin/cycles/' + f.cycleId, dir: 'auto', text: f.cycleTitle }), ' · מפגש ' + f.sessionN + ' · ' + fmtDate(f.date) + ' · ' + f.teacherName),
+      h('p', { class: 'meta-line' }, h('a', { href: '#/admin/cycles/' + f.cycleId, dir: 'auto', text: f.cycleTitle }), h('span', { text: 'מפגש ' + f.sessionN }), h('span', { text: fmtDate(f.date) }), h('span', { text: f.teacherName })),
       f.materialIssue ? h('span', { class: 'tag teacher', text: 'בעיה בחומר' }) : null,
       h('p', { dir: 'auto', text: f.howItWent }),
       f.materialIssue && f.materialNote ? h('p', { dir: 'auto' }, h('b', { text: 'בחומר: ' }), f.materialNote) : null,

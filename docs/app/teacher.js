@@ -2,9 +2,9 @@
    each session's unit, attendance and the feedback asked for once a lesson
    was held. Also opened by managers (same API, wider rights). */
 import { api } from './api.js';
-import { h, fmtDate, alertBox } from './dom.js';
+import { h, fmtDate, alertBox, metaLine } from './dom.js';
 
-const sessionLine = (s) => 'מפגש ' + s.n + (s.date ? ' · ' + fmtDate(s.date) : '') + (s.unitTitle ? ' · ' + s.unitTitle : '');
+const sessionLine = (s) => 'מפגש ' + s.n + (s.date ? ', ' + fmtDate(s.date) : '') + (s.unitTitle ? ': ' + s.unitTitle : '');
 const STATUS = { planned: 'מתוכנן', held: 'התקיים', cancelled: 'בוטל', running: 'פעיל', archived: 'בארכיון' };
 
 export async function teacherHome(view) {
@@ -16,14 +16,14 @@ export async function teacherHome(view) {
     today.length ? h('section', { class: 'card', 'aria-labelledby': 'today-h' },
       h('h2', { id: 'today-h', text: 'היום' }),
       h('ul', { class: 'rows' }, today.map(s => h('li', {},
-        h('span', { dir: 'auto', text: s.cycleTitle + ' · ' + sessionLine(s) }),
+        h('span', { dir: 'auto', text: s.cycleTitle + ', ' + sessionLine(s) }),
         h('span', { class: 'toolbar' }, h('a', { class: 'btn', href: '#/session/' + s.id, text: 'פתיחת המחברת' }), h('a', { href: '#/cycle/' + s.cycleId, text: 'נוכחות ומשוב' })))))) : null,
     awaitingFeedback.length ? h('section', { class: 'card', 'aria-labelledby': 'fb-h' },
       h('h2', { id: 'fb-h', text: 'מחכים למשוב שלך' }),
-      h('ul', { class: 'rows' }, awaitingFeedback.map(s => h('li', {}, h('a', { href: '#/cycle/' + s.cycleId, dir: 'auto', text: s.cycleTitle + ' · ' + sessionLine(s) }))))) : null,
+      h('ul', { class: 'rows' }, awaitingFeedback.map(s => h('li', {}, h('a', { href: '#/cycle/' + s.cycleId, dir: 'auto', text: s.cycleTitle + ', ' + sessionLine(s) }))))) : null,
     cycles.length ? h('ul', { class: 'cards', role: 'list' }, cycles.map(c => h('li', { class: 'card' },
       h('h2', {}, h('a', { href: '#/cycle/' + c.id, dir: 'auto', text: c.title })),
-      h('p', { class: 'meta-line', text: (STATUS[c.status] || '') + (c.startDate ? ' · ' + fmtDate(c.startDate) + '–' + fmtDate(c.endDate) : '') }))))
+      metaLine([STATUS[c.status], c.startDate && fmtDate(c.startDate) + '–' + fmtDate(c.endDate)]))))
       : h('p', { class: 'empty', text: 'עוד אין לך סייקלים. כשתשובץ/י, הם יופיעו כאן.' }));
 }
 
@@ -73,7 +73,7 @@ function sessionCard(cycle, s, canEdit) {
   const panel = h('div');
   const sel = h('select', { id: 'unit-' + s.id, disabled: !canEdit },
     h('option', { value: '', text: '— לא נבחרה —' }),
-    cycle.units.map(u => h('option', { value: u.id, selected: u.id === s.unitId, text: u.n + ' · ' + u.title })));
+    cycle.units.map(u => h('option', { value: u.id, selected: u.id === s.unitId, text: u.n + '. ' + u.title })));
   sel.addEventListener('change', async () => {
     const r = await api('/api/learn/sessions/' + s.id, { method: 'PATCH', body: { unitId: sel.value || null } });
     statusEl.textContent = r.ok ? 'היחידה נשמרה' : 'לא נשמר — ' + (r.body.error || '');
@@ -97,7 +97,7 @@ function sessionCard(cycle, s, canEdit) {
   fbBtn.addEventListener('click', () => panel.replaceChildren(feedbackForm(s, statusEl)));
   const stateTag = h('span', { class: 'tag', text: STATUS[s.status] || s.status });
   return h('li', { class: 'card', 'data-session-id': s.id },
-    h('h3', {}, 'מפגש ' + s.n + (s.date ? ' · ' + fmtDate(s.date) : ''), ' ', stateTag),
+    h('h3', {}, 'מפגש ' + s.n, s.date ? h('span', { class: 'tag', text: fmtDate(s.date) }) : null, stateTag),
     h('div', { class: 'field' }, h('label', { for: sel.id, text: 'יחידה למפגש ' + s.n }), sel),
     h('div', { class: 'toolbar' },
       s.unitId ? h('a', { class: 'btn', href: '#/session/' + s.id, text: 'פתיחת המחברת' }) : null,
@@ -114,7 +114,7 @@ export async function cycleView(view, { id }, me) {
   view.replaceChildren(
     h('p', { class: 'crumbs' }, h('a', { href: manager ? '#/admin/cycles' : '#/', text: manager ? 'כל הסייקלים' : 'הסייקלים שלי' })),
     h('h1', { dir: 'auto', text: c.title }),
-    h('p', { class: 'meta-line', text: [STATUS[c.status], c.teacherName, c.startDate && fmtDate(c.startDate) + '–' + fmtDate(c.endDate), c.students.length + ' תלמידים'].filter(Boolean).join(' · ') }),
+    metaLine([STATUS[c.status], c.teacherName, c.startDate && fmtDate(c.startDate) + '–' + fmtDate(c.endDate), c.students.length + ' תלמידים']),
     c.sessions.length ? h('ol', { class: 'cards', role: 'list' }, c.sessions.map(s => sessionCard(c, s, canEditFor(s))))
       : h('p', { class: 'empty', text: 'עוד לא נקבעו מפגשים לסייקל הזה.' }));
 }

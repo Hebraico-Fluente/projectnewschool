@@ -39,7 +39,7 @@ async function render() {
   const r = await api('/api/staff/auth/me');
   if (!r.ok || !r.body.user) { location.replace('/dashboard'); return; }
   me = r.body.user;
-  document.getElementById('who-name').textContent = me.name + ' · ' + (me.label || me.role);
+  document.getElementById('who-name').textContent = me.name;
   document.getElementById('sign-out').addEventListener('click', async () => {
     await api('/api/staff/auth/logout', { method: 'POST' });
     location.replace('/dashboard');

@@ -79,7 +79,7 @@ export function createAutosave({ sessionId, api, storage = localStorage, delay =
     }
     persist();
     if (pending.size) schedule(200);
-    else status('saved', 'נשמר · ' + time());
+    else status('saved', 'נשמר ב־' + time());
   }
 
   /* Keep my version after a conflict: resend it on top of the server's rev. */

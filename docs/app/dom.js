@@ -23,3 +23,7 @@ export function fmtDate(iso) {
   return `${Number(d)}.${Number(m)}.${y}`;
 }
 export function alertBox(text) { return h('p', { class: 'alert', role: 'alert', text }); }
+/* A row of details shown as separate items (spacing does the separating). */
+export function metaLine(parts) {
+  return h('p', { class: 'meta-line' }, parts.filter(Boolean).map(t => h('span', { dir: 'auto', text: t })));
+}

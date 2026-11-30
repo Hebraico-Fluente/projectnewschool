@@ -1,7 +1,7 @@
 /* #/session/:id — one lesson's notebook. Teachers write in it (autosaved);
    students who attended read it. */
 import { api } from './api.js';
-import { h, fmtDate, alertBox } from './dom.js';
+import { h, fmtDate, alertBox, metaLine } from './dom.js';
 import { renderNotebook } from './notebook.js';
 import { createAutosave } from './autosave.js';
 
@@ -18,7 +18,7 @@ export async function sessionView(view, { id }, me) {
   const bar = h('div', { class: 'sessionbar' },
     h('div', {},
       h('p', { class: 'crumbs' }, h('a', { href: back, text: cycle.title })),
-      h('p', { class: 'meta-line' }, 'מפגש ' + session.n + (session.date ? ' · ' + fmtDate(session.date) : '') + (cycle.status === 'archived' ? ' · בארכיון' : ''))),
+      metaLine(['מפגש ' + session.n, session.date && fmtDate(session.date), cycle.status === 'archived' && 'בארכיון'])),
     h('div', { class: 'toolbar' },
       isStaff && unit ? h('button', { type: 'button', class: 'btn secondary', id: 'present-btn', text: 'מצב הצגה' }) : null,
       canWrite ? statusEl : null));

@@ -22,9 +22,12 @@ function renderSlots(b, ctx) {
     const wrap = h('div', { class: 'slot' + (isPrivate ? ' private' : '') });
     if (ctx.canWrite) {
       const id = 'f-' + b.id + '-' + sl.id;
-      const ta = h('textarea', { id, 'data-slot': key, rows: 2, dir: 'auto', spellcheck: 'true' });
+      const ta = h('textarea', { id, 'data-slot': key, rows: 1, dir: 'auto', spellcheck: 'true' });
       ta.value = val;
-      ta.addEventListener('input', () => ctx.onInput && ctx.onInput(b.id, sl.id, ta.value));
+      /* One ruled line that grows with what is written. */
+      const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.max(34, ta.scrollHeight) + 'px'; };
+      requestAnimationFrame(fit);
+      ta.addEventListener('input', () => { fit(); ctx.onInput && ctx.onInput(b.id, sl.id, ta.value); });
       ta.addEventListener('blur', () => ctx.onBlur && ctx.onBlur());
       wrap.append(h('label', { for: id, text: sl.label || 'תשובה' }), ta);
     } else {
@@ -91,8 +94,7 @@ export function renderSection(s, ctx) {
   const hid = 'h-' + s.id;
   const staff = STAFF_KINDS.has(s.kind);
   return h('section', { class: 'nb-section' + (staff ? ' staff' : ''), 'data-kind': s.kind, 'data-section-id': s.id, 'aria-labelledby': hid },
-    KIND_LABEL[s.kind] ? h('p', { class: 'kind', text: KIND_LABEL[s.kind] }) : null,
-    h('h2', { id: hid, dir: 'auto', text: s.title }),
+    h('h2', { id: hid }, h('span', { dir: 'auto', text: s.title }), KIND_LABEL[s.kind] ? h('span', { class: 'kind', text: KIND_LABEL[s.kind] }) : null),
     s.meta ? h('p', { class: 'smeta', dir: 'auto', text: s.meta }) : null,
     (s.blocks || []).map(b => renderBlock(b, ctx)));
 }
@@ -102,7 +104,7 @@ export function renderNotebook(container, { unit, entries = [], canWrite = false
   const ctx = { canWrite, values, lang: language.code || null, onInput, onBlur };
   const article = h('article', { class: 'notebook', dir: language.dir || 'ltr', lang: language.code || null, 'aria-labelledby': 'unit-title' },
     h('header', { class: 'unit-head' },
-      h('h1', { id: 'unit-title', dir: 'auto' }, (unit.n ? unit.n + ' · ' : '') + unit.title),
+      h('h1', { id: 'unit-title', dir: 'auto' }, unit.title),
       unit.title_he ? h('p', { class: 'meta-line', lang: 'he', dir: 'rtl', text: unit.title_he }) : null,
       unit.skills && unit.skills.length ? h('ul', { class: 'skills', 'aria-label': 'מיומנויות' }, unit.skills.map(s => T('li', s))) : null),
     (unit.sections || []).map(s => renderSection(s, ctx)));

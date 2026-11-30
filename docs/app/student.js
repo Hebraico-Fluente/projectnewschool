@@ -5,15 +5,15 @@ import { h, fmtDate, alertBox } from './dom.js';
 function lessons(c) {
   if (!c.sessions.length) return h('p', { class: 'empty', text: 'עוד אין שיעורים שהשתתפת בהם בסייקל הזה.' });
   return h('ul', { class: 'rows' }, c.sessions.map(s => h('li', {},
-    h('a', { href: '#/session/' + s.id, dir: 'auto' }, 'מפגש ' + s.n + (s.unitTitle ? ' · ' + s.unitTitle : '')),
+    h('a', { href: '#/session/' + s.id, dir: 'auto', text: s.unitTitle || 'מפגש ' + s.n }),
     h('span', { class: 'meta-line', text: fmtDate(s.date) }))));
 }
 
 function card(c) {
   return h('section', { class: 'card', 'aria-labelledby': 'c-' + c.id },
-    h('p', { class: 'kind', text: c.language.nameHe || '' }),
     h('h2', { id: 'c-' + c.id, dir: 'auto', text: c.title }),
-    h('p', {}, h('span', { class: 'big-number', text: c.attended + ' מתוך ' + c.held }), ' שיעורים שהשתתפת בהם'),
+    c.held ? h('ol', { class: 'lessons-dots', 'aria-hidden': 'true' }, Array.from({ length: c.held }, (_, i) => h('li', { class: i < c.attended ? 'on' : '' }))) : null,
+    h('p', { class: 'big-number', text: 'השתתפת ב־' + c.attended + ' מתוך ' + c.held + ' שיעורים' }),
     c.next ? h('p', { class: 'meta-line' }, 'המפגש הבא: ' + fmtDate(c.next.date) + (c.next.unitTitle ? ' · ' + c.next.unitTitle : '')) : null,
     h('h3', { text: 'השיעורים שלי' }), lessons(c));
 }
